@@ -25,7 +25,7 @@ async function avvia() {
   const d = (x, y, z) => new THREE.Vector3(x, y, z).normalize();
   const VISTE = { intera: d(0.66, 0.2, 0.72), destra: d(0, 0.045, 1), sinistra: d(0, 0.045, -1), davanti: d(1, 0.07, 0), dietro: d(-1, 0.09, 0), alto: d(0, 1, 0.0008) };
   const direzione = () => scena.camera.position.clone().sub(scena.controls.target).normalize();
-  const montati = () => P.elenco.filter(p => !p.tolto);
+  const montati = () => P.inVista();
   const quadro = (dir, lista = montati(), agio) => scena.inquadra(P.scatole(lista.length ? lista : P.elenco), dir, agio);
   const margini = () => { // parti di schermo coperte dai pannelli; se si vede la moto intera, resta intera anche quando lo spazio cambia
     const stretto = innerWidth <= 860, telefono = innerWidth < 620, carta = [...document.querySelectorAll('#destra aside')].some(a => !a.hidden);
@@ -46,14 +46,16 @@ async function avvia() {
   const chiudiGruppi = () => { for (const g of P.gruppi.values()) P.apri(g.id, false); if (P.isolatoDaSolo) P.isola(null); };
   const azioni = {
     scegli(id, vola = false, cliccato = false) { // cliccato: scelto sulla moto, quindi già in vista
+      if (P.solo && (!id || P.di(id)[0].gruppo.id !== P.isolato)) { P.apri(P.isolato, false); P.isola(null); }
       const g = esame(); if (P.isolatoDaSolo && (g ? !id || P.di(id).some(p => p.gruppo.id !== g) : id !== P.isolato)) esci(); P.scelto = id;
       if (id && !cliccato && !P.isolato && P.meta < 0.01 && !P.raggiX && P.nascosto(id)) { P.isola(id, true); vola = true; } // un pezzo interno non si vede: gli altri diventano trasparenti
       rinfresca(); if (id) { elenco.mostra(id); pannello(false); if (vola) azioni.centra(id); }
     },
-    indietro() { const g = esame(); azioni.scegli(g && P.scelto && P.scelto !== g ? g : null); }, // dal pezzo al suo gruppo scomposto, poi alla moto intera
+    indietro() { const g = P.solo ? P.isolato : esame(); azioni.scegli(g && P.scelto && P.scelto !== g ? g : null); }, // dal pezzo al suo gruppo scomposto, poi alla moto intera
     sorvola(id) { if (P.sopra === id) return; P.sopra = id; aspetto(); chiedi(); },
     togli(id, si) { P.togli(id, si); if (si && P.isolato && P.di(P.isolato).every(p => p.tolto)) esci(); rinfresca(); },
-    isola(id) { const g = P.pezzi.get(P.isolato)?.gruppo; P.isola(id); if (!id && g?.aperto && P.meta < 0.01) P.isola(g.id, true); rinfresca(); if (id) azioni.centra(id); },
+    isola(id) { const g = P.gruppi.get(P.isolato) || P.pezzi.get(P.isolato)?.gruppo; P.isola(id); if (!id && g?.aperto && P.meta < 0.01) P.isola(g.id, true); rinfresca(); if (id) azioni.centra(id); },
+    isolaGruppo(id) { if (P.solo && P.isolato === id) { azioni.isola(null); return; } P.isola(id, false, true); rinfresca(); azioni.centra(id); }, // solo il gruppo: il resto sparisce
     apri(id) {
       const si = !P.gruppi.get(id).aperto; P.apri(id, si); if (!si && P.isolatoDaSolo && P.isolato === id) P.isola(null); if (si && P.meta < 0.01 && P.isolato !== id) P.isola(id, true);
       rinfresca(); if (si) azioni.centra(id);
@@ -127,7 +129,7 @@ async function avvia() {
     if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA)$/.test(e.target.tagName) && e.target.type !== 'range' && e.target.type !== 'checkbox' || document.querySelector('dialog[open]')) return; const k = e.key.toLowerCase(), s = P.scelto;
     if (k === 'escape') { if ($('#pannello').classList.contains('aperto')) pannello(false); else if (guida) { fermaGuida(); rinfresca(); } else if (P.isolato && !P.isolatoDaSolo) azioni.isola(null); else if (s || P.isolato) azioni.indietro(); else if (quote.accese) misure(false); }
     else if (k === 'e') esplodi(P.meta > 0.5 ? 0 : 1); else if (k === 'x') raggiX(!P.raggiX); else if (k === 'm') misure(!quote.accese); else if (k === 'r') rimonta();
-    else if (s && k === 's') azioni.apri(P.gruppi.has(s) ? s : P.pezzi.get(s).gruppo.id); else if (s && k === 'i') azioni.isola(P.isolato === s ? null : s); else if (s && k === 'f') azioni.centra(s); else if (s && (k === 'h' || k === 'delete')) azioni.togli(s, !P.di(s).every(p => p.tolto));
+    else if (s && k === 's') azioni.apri(P.gruppi.has(s) ? s : P.pezzi.get(s).gruppo.id); else if (s && k === 'i') azioni.isola(P.isolato === s && !P.solo ? null : s); else if (s && k === 'g') azioni.isolaGruppo(P.gruppi.has(s) ? s : P.pezzi.get(s).gruppo.id); else if (s && k === 'f') azioni.centra(s); else if (s && (k === 'h' || k === 'delete')) azioni.togli(s, !P.di(s).every(p => p.tolto));
   });
 
   /* ---------- ciclo di disegno: gira solo finché serve ---------- */

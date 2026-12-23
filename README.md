@@ -29,7 +29,8 @@ Aprire `index.html` con un doppio clic **non** funziona: i browser bloccano i mo
 | Smontare un pezzo | doppio clic, tasto **H**, oppure togli la spunta nell'elenco |
 | Esplodere o rimontare | cursore *Vista esplosa*, oppure tasto **E** |
 | Scomporre solo un gruppo | *Scomponi il gruppo* nella scheda, oppure tasto **S** |
-| Vedere un pezzo da solo | *Isola*, oppure tasto **I** |
+| Mettere in risalto un pezzo (il resto diventa trasparente) | *Isola*, oppure tasto **I** |
+| Vedere solo un gruppo (il resto sparisce) | *Isola gruppo* nella scheda, oppure tasto **G** |
 | Centrare un pezzo | *Centra*, oppure tasto **F** |
 | Vedere dentro | *Raggi X*, oppure tasto **X** |
 | Vedere le misure | *Misure*, oppure tasto **M** |
