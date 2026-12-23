@@ -4,6 +4,7 @@ import * as G from './geo.js';
 import { C, Q, mm } from './misure.js';
 const { pannello, campo, piano2, specchia, dividi, nastro, distSegno, contorno, linea, scarto, parallela, inVista, loft, verso, guscio, tab, tabM, tubo, cil, vite, viti, scatola, tornito, estruso, cilindrico, cerchio, LATO_DX, ALTO, DIETRO, FRONTE } = G;
 const PI = Math.PI, P2 = (s) => mm(s).map(p => p[3] === 1 ? [p[0], p[1], 1] : [p[0], p[1]]);
+const dolce = t => (t = Math.max(0, Math.min(1, t))) * t * (3 - 2 * t); // gradino morbido fra 0 e 1
 
 export function carrozzeria(ctx) {
   const { pezzo } = ctx;
@@ -25,11 +26,16 @@ export function carrozzeria(ctx) {
 function carenaEsterna({ coppia, scarti, campi, pezzo }) {
   const c = C.carenaEst; const alta = linea(piano2(c.piegaAlta), 0.2), media = linea(piano2([...c.piegaBraccio, ...mm('546,692,231 592,690,214 645,687,193 700,683,164')]), 0.12);
   const pieno = c.corpo.map(p => p[1] > 0.71 ? p : [p[0], p[1], p[2], 0, 0.12]); // il fianco conta meno dei bordi: così resta liscio
-  const f = campi.est = campo([...c.bordo, ...c.piegaAlta, ...c.piegaBraccio, ...c.confine, ...pieno], { lisc: 4e-3, pieghe: [{ linea: alta, k: [0.12, 0.34, 0.4, 0.36, 0.24], R: 0.0015 }, { linea: media, k: [-0.12, -0.16, -0.26, -0.28, -0.12], R: 0.002 }] });
+  // la striscia in tinta lungo la lama è uno smusso che piega verso l'interno (foto della moto dell'utente)
+  const lama = campi.lama = linea(piano2(c.lama).reverse(), 0.045, 0.002), S = campi.striscia = 0.0105, smusso = y => 0.009 * (1 - 0.4 * dolce((y - 0.23) / 0.07)) * (1 - dolce((y - 0.44) / 0.06));
+  const piano = c.bordo.map(p => c.lama.includes(p) ? [p[0], p[1], p[2] + smusso(p[1])] : p);
+  const sopra = campo([...piano, ...c.piegaAlta, ...c.piegaBraccio, ...c.confine, ...pieno], { lisc: 4e-3, pieghe: [{ linea: alta, k: [0.12, 0.34, 0.4, 0.36, 0.24], R: 0.0015 }, { linea: media, k: [-0.12, -0.16, -0.26, -0.28, -0.12], R: 0.002 }] });
+  const sotto = campo([...piano, ...c.confine, ...pieno.filter(p => p[1] < 0.62)], { lisc: 4e-3 }), f0 = (x, y) => { const k = dolce((y - 0.36) / 0.06); return k === 1 ? sopra(x, y) : k ? sotto(x, y) * (1 - k) + sopra(x, y) * k : sotto(x, y); }; // in basso le due pieghe sono lontane e la loro distanza farebbe uno scalino
+  const f = campi.est = (x, y) => { let z = f0(x, y); if (x < 0.4 && y < 0.51) { const q = 1 - Math.max(0, distSegno(lama, x, y)) / S; if (q > 0) z -= smusso(y) * (q + q * q) / 2; } return z; };
   scarti.carena_est = +scarto(f, [...c.bordo, ...c.corpo, ...c.piegaAlta]).toFixed(2);
-  const bordo = contorno(piano2(c.bordo), 0.09), conf = linea(piano2(c.confine), 0.2);
-  const lama = campi.lama = linea(P2('246,436,0 258,402,0 272,341,0 288,287,0 304,243,0 320,224,0 340,203,0 368,182,0'), 0.08), filoP = parallela(lama, 0.0062), filoA = parallela(linea(P2('386,392,0 382,374,0 381,327,0 377,272,0 373,218,0 370,178,0'), 0.1), -0.003);
-  const g = pannello({ bordo, campo: f, t: 0.0028, h: 0.0085, r: 0.0016, pieghe: [alta, media, conf, filoP, filoA], crease: 17, passoBordo: 0.006 });
+  const P0 = piano2(c.bordo), teso = contorno(P0, 0.045), bordo = contorno(P0, 0.09).map((p, i) => { const q = teso[i]; return q[1] < 0.5 && q[0] < 0.372 && Math.abs(distSegno(lama, q[0], q[1])) < 0.003 ? q : p; }), conf = linea(piano2(c.confine), 0.2);
+  const fitta = (P, passo) => Object.assign(P, { passo }), filoP = fitta(parallela(lama, S), 0.0036), filoM = [0.4, 0.7].map(k => fitta(parallela(lama, S * k), 0.0036)), filoA = parallela(linea(P2('386,392,0 382,374,0 381,327,0 377,272,0 373,218,0 371,176,0'), 0.1), -0.003);
+  const g = pannello({ bordo, campo: f, t: 0.0028, h: 0.0085, r: 0.0016, pieghe: [alta, media, conf, filoP, ...filoM, filoA], crease: 17, passoBordo: 0.0045, liscio: (x, y) => x < 0.4 && y < 0.51 && distSegno(lama, x, y) < S - 0.0004 });
   const nero = (x, y) => distSegno(conf, x, y) < 0 && distSegno(filoP, x, y) > 0 && distSegno(filoA, x, y) < 0;
   const [scuro, chiaro] = dividi(g, nero); coppia('carena_est', 'vernice', chiaro); coppia('carena_est', 'nera', scuro);
   // nervature e attacchi interni
@@ -45,32 +51,52 @@ function careneInterne({ coppia, daMisura, campi }) {
     const { g, f } = daMisura('carena_int', C.carenaInt.bordo, { fori: [C.carenaInt.presa], punti: C.carenaInt.punti, lisc: 6e-3, L: 0.05 }); campi.int = f; coppia('carena_int', 'nera', g); }
   { // deflettore (T2310916/17)
     const { g, f } = daMisura('deflettore', C.deflettore.bordo, { pieghe: [{ linea: C.deflettore.piega, k: [-0.12, -0.3, -0.38, -0.36, -0.22], R: 0.004, L: 0.14 }], lisc: 5e-3, L: 0.045, r: 0.002, t: 0.003, h: 0.0075 }); campi.defl = f; coppia('deflettore', 'vernice', g); }
-  { // inserto argento (T2314263/64) su supporto nero
-    const s = C.inserto; const n = daMisura('inserto_nero', s.nero, { lisc: 8e-3, L: 0.1, t: 0.004, h: 0.008 }); coppia('inserto', 'plastica', n.g);
-    const f = (x, y) => n.f(x, y) + 0.0022; const a = pannello({ bordo: contorno(piano2(s.argento), 0.08), campo: f, t: 0.003, h: 0.008, r: 0.0012, passoBordo: 0.006 }); coppia('inserto', 'argento', a); }
+  { // modanatura con filetto argento: nel catalogo fa parte della carena interna
+    const s = C.inserto; const n = daMisura('inserto_nero', s.nero, { lisc: 8e-3, L: 0.1, t: 0.004, h: 0.008 }); coppia('carena_int', 'plastica', n.g);
+    const f = (x, y) => n.f(x, y) + 0.0022; const a = pannello({ bordo: contorno(piano2(s.argento), 0.08), campo: f, t: 0.003, h: 0.008, r: 0.0012, passoBordo: 0.006 }); coppia('carena_int', 'argento', a); }
+  { // pannello interno verso la ruota (T2314263/64)
+    const s = C.latoInterno; const { g, f } = daMisura('lato_interno', s.bordo, { punti: s.punti, lisc: 6e-3, L: 0.05 }); coppia('lato_interno', 'plastica', g);
+    for (const [x, y] of s.viti) { const e = 0.004, n = [(f(x + e, y) - f(x - e, y)) / (2 * e), (f(x, y + e) - f(x, y - e)) / (2 * e), -1]; coppia('lato_interno', 'acciaio', vite([x, y, f(x, y) - 0.003], n, 0.0062, 'b')); } }
   { // fascia sotto il serbatoio (T2314280/81)
     const s = C.infillSerb; const { g } = daMisura('infill_serb', s.bordo, { punti: s.punti, pieghe: [{ linea: s.piega, k: [-0.1, -0.35, -0.3], R: 0.003 }], lisc: 8e-3, L: 0.06 }); coppia('infill_serb', 'plastica', g); coppia('infill_serb', 'viteNera', vite([0.308, 0.829, 0.176], [0.2, 0.2, 1], 0.0065, 'b')); }
   { // riempimento sotto la sella (T2310932/42)
     const s = C.fianchetto; const { g } = daMisura('fianchetto', s.bordo, { pieghe: [{ linea: s.piega, k: [0, -0.18, -0.2, -0.05], R: 0.004 }], lisc: 8e-3, L: 0.06 }); coppia('fianchetto', 'plastica', g); }
 }
 
-/* ---------------- carene inferiori (T2310864/65) e puntale ---------------- */
+/* ---------------- carene inferiori (T2310864/65), cornice dei collettori, pannello sotto i fari ---------------- */
 function carenaInferiore({ pezzo, campi, daMisura, scarti }) {
-  const sottoLama = f => (x, y) => { const z = f(x, y), d = distSegno(campi.lama, x, y), k = Math.min(1, Math.max(0, (d + 0.03) / 0.027)); return k ? z - k * k * (3 - 2 * k) * Math.max(0, z - campi.est(x, y) + 0.0026) : z; }; // passa sotto la lama della carena esterna
-  const s = C.carenaInf; const piega = mm('-140,262,143 -100,262,146 -50,258,148 20,250,146 100,237,136 180,218,115 250,200,95 330,175,70');
-  const punti = mm('-4,282,164 110,298,166 144,300,165 200,330,175 200,280,152 265,284,147 284,280,144 320,262,122 315,226,111 243,242,127 129,252,146 26,262,156 240,360,186 260,320,166 330,200,82 300,170,70 350,160,40');
-  const { g, f } = daMisura('carena_inf', s.bordo, { punti, pieghe: [{ linea: piega, k: [-0.05, -0.12, -0.4, -0.5, -0.35, -0.2], R: 0.004, L: 0.15 }, { linea: s.gradino, k: [0.35, 0.35, 0.25, 0.05], R: 0.002, L: 0.02, D: 0.014 }, { linea: s.spigolo, k: [-0.35, -0.35, -0.25, -0.05], R: 0.002, L: 0.02, D: 0.014 }, { linea: s.filo, k: [-0.1, -0.4, -0.5, -0.5, -0.4, 0], R: 0.0025, L: 0.05, D: 0.012 }], lisc: 6e-3, L: 0.05, h: 0.0078, filtro: sottoLama }); campi.inf = f;
-  pezzo('carena_inf_dx', 'nera', g); { const z = f(-0.09, 0.254); pezzo('carena_inf_dx', 'acciaio', vite([-0.09, 0.254, z + 0.0012], [0, 0, 1], 0.0078, 'b'), G.anello(0.004, 0.0098, 0.0016, [-0.09, 0.254, z - 0.0002], [0, 0, 1], { seg: 32 })); }
+  const s = C.carenaInf, dol = (a, b, v, e = 0.0005) => (a + b) / 2 + v * Math.hypot((a - b) / 2, e); // massimo (v = 1) o minimo (v = -1) fra due facce, con lo spigolo raggiato
+  const sottoLama = (f, w) => (x, y) => { const z = f(x, y), k = dolce((distSegno(campi.lama, x, y) + w) / (w - 0.002)); return k ? z - k * Math.max(0, z - campi.est(x, y) + 0.0032) : z; }; // passa sotto la lama della carena esterna
+  { // destra: fianco, fascia ripiegata sopra la finestra dello scarico, montante davanti e labbro sotto
+    const orlo = linea(piano2(s.basso.filter(p => p[0] > -0.07)), 0.03), giro = x => 0.0085 * dolce((x + 0.072) / 0.016), tagli = [s.piegaSu, s.piegaGiu].map(P => P.map(p => [p[0], p[1]])), bordo = [...s.alto, ...s.fronte, ...s.labbro, ...s.finestra, ...s.basso];
+    const fianco = campo([...s.alto, ...s.faccia, ...s.piegaSu, ...s.gradino, ...s.spigolo, ...s.basso.map(p => [p[0], p[1], p[2] + giro(p[0])])], { lisc: 6e-3, pieghe: [{ linea: linea(piano2(s.gradino), 0.02), k: [0.15, 0.15, 0.2, 0.2], R: 0.002, D: 0.014 }, { linea: linea(piano2(s.spigolo), 0.02), k: [-0.26, -0.26, -0.32, -0.3], R: 0.002, D: 0.014 }] });
+    const fascia = campo([...s.piegaSu, ...s.piegaGiu], { lisc: 2e-3 }), risvolto = campo([...s.piegaGiu, ...s.finestra, ...s.labbro, ...s.fronte.slice(1), ...s.basso.slice(0, 3)], { lisc: 2e-3 });
+    const f = campi.inf = sottoLama((x, y) => { const d = G.distBordo(orlo, x, y, false), R = giro(x), k = dolce((x - 0.146) / 0.014), k2 = dolce((x - 0.287) / 0.02); let z = fianco(x, y) - (d < R ? R - Math.sqrt(R * R - (R - d) ** 2) : 0);
+      if (k) { let q = z; const a = G.tab(tagli[0], x); if (y < a + 0.012) { const w = fascia(x, y); q = dol(q, w, 1); q += (w - q) * k2; } if (y < G.tab(tagli[1], x) + 0.014) q = dol(q, risvolto(x, y), -1); z += (q - z) * k; } return z; }, 0.005);
+    scarti.carena_inf = +scarto(f, [...s.finestra, ...s.labbro, ...s.basso, ...s.piegaGiu, ...s.faccia]).toFixed(2);
+    const [su, giu] = tagli.map(P => linea(P, 0.03)); pezzo('carena_inf_dx', 'nera', pannello({ bordo: contorno(piano2(bordo), 0.02), campo: f, t: 0.0026, h: 0.006, r: 0.0012, crease: 26, passoBordo: 0.0036, pieghe: [linea(piano2(s.gradino), 0.02), linea(piano2(s.spigolo), 0.02), parallela(campi.lama, -0.001), parallela(campi.lama, -0.006), su, parallela(su, 0.0016), parallela(su, -0.0016), giu, parallela(giu, 0.0016), parallela(giu, -0.0016), parallela(orlo, 0.003), parallela(orlo, 0.0065), parallela(orlo, -0.003), parallela(orlo, -0.0065)] }));
+    { const x = -0.09, y = 0.254, e = 0.006, n = [(f(x - e, y) - f(x + e, y)) / (2 * e), (f(x, y - e) - f(x, y + e)) / (2 * e), 1].map((v, i, N) => v / Math.hypot(...N)), p = d => [x, y, f(x, y)].map((v, i) => v + n[i] * d); pezzo('carena_inf_dx', 'acciaio', vite(p(0.0018), n, 0.0078, 'b'), G.anello(0.004, 0.0098, 0.0018, p(0), n, { seg: 32, sm: 0.0004 })); }
+    { // bordo alto ripiegato verso il motore: sale verso l'interno e copre la fessura con il basamento
+      const R = s.risvolto, dentro = [1, 2].map(k => tabM(R.map(p => [p[0], p[k]]))), alto = s.alto.map(p => [p[0], p[1]]), S = [], sp = 0.0024;
+      for (let x = R[0][0]; x < R[R.length - 1][0] + 1e-4; x += 0.0028) { const y = tab(alto, x), a = [y - 0.001, f(x, y - 0.001) - 0.0013], b = dentro.map(g => g(x)), l = Math.hypot(b[0] - a[0], b[1] - a[1]), d = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], n = [d[1], -d[0]], r = Math.min(0.0008, l * 0.2), P = (u, h) => [x, a[0] + d[0] * u + n[0] * h, a[1] + d[1] * u + n[1] * h], c = u => -0.028 * u * (l - u) / Math.max(l, 0.012);
+        S.push([P(0, 0), P(l * 0.25, c(l * 0.25)), P(l * 0.5, c(l * 0.5)), P(l * 0.75, c(l * 0.75)), P(l - r, 0), P(l - r * 0.3, r * 0.3), P(l, r), P(l, sp - r), P(l - r, sp), P(l * 0.5, sp + c(l * 0.5)), P(0, sp)]); }
+      pezzo('carena_inf_dx', 'nera', verso(loft(S, { passi: 1, crease: 50 }))); }
+    const q = daMisura('fondo_dx', s.fondo, { F: G.BASSO, lisc: 4e-3, L: 0.02, h: 0.0065, r: 0.0012, passoBordo: 0.005 }); pezzo('carena_inf_dx', 'nera', q.g); // risvolto inferiore, con due viti da sotto e i loro dadi a clip
+    for (const [x, z] of s.vitiFondo) { const y = -q.f(x, z); pezzo('carena_inf_dx', 'nera', G.anello(0.0066, 0.0102, 0.0016, [x, y - 0.0002, z], [0, -1, 0], { seg: 36, sm: 0.0006 })); pezzo('carena_inf_dx', 'zincato', vite([x, y - 0.0004, z], [0, -1, 0], 0.006, 'b'), cil([x, y, z], [x, y + 0.016, z], 0.0028, 0.0028, 14), G.scatola([x, y + 0.0042, z], 0.013, 0.0024, 0.022, 0.0006), G.anello(0.003, 0.0052, 0.005, [x, y + 0.0052, z], [0, 1, 0], { seg: 20 })); }
+  }
   // la sinistra scende di più e copre il lato del silenziatore
   const bs = mm(`-77,206.5,137! -58,217.5,138 -41,228.5,139! -10,230,139 17.5,230.5,138 32,241,138! 27,256,140 23,273.5,142! 37,283,146 60,288.5,153 84,295,160 112,304,167 138.5,316,172 170,337,176 204,369,184 236,399,195 252,424,205 268,428,202! 300,330,166 332,240,112 368,184,58! 368,141,33!
     320,138.5,42 250,137,52 180,136,58 131,135.5,60! 128,158,80 126,179,96! 80,185,108 30,191.5,118 -20,198,128 -55,203,135`);
-  const Sx = daMisura('carena_inf_sx', bs, { punti: [...punti.slice(0, 12), ...mm('200,170,72 260,165,66 200,215,112 100,225,133 40,226,141')], pieghe: [{ linea: mm('-70,212,137 -20,222,141 30,232,144 100,232,138 180,212,115 250,192,92 330,165,62'), k: [-0.2, -0.35, -0.4, -0.3, -0.2], R: 0.004, L: 0.15 }], lisc: 6e-3, L: 0.06, h: 0.0085, filtro: sottoLama }); campi.infSx = Sx.f;
+  const Sx = daMisura('carena_inf_sx', bs, { punti: [...s.faccia, ...mm('40,226,139 100,225,132 200,215,114 293.7,226.8,104 316.9,216,93 344.2,199,76.5 362.8,186.1,62 200,170,72 260,165,66')], pieghe: [{ linea: mm('-70,212,137 -20,222,141 30,232,144 100,232,138 180,212,115 250,192,92 330,165,62'), k: [-0.2, -0.35, -0.4, -0.3, -0.2], R: 0.004, L: 0.15 }], lisc: 6e-3, L: 0.06, h: 0.0085, filtro: f => sottoLama(f, 0.012) }); campi.infSx = Sx.f;
   pezzo('carena_inf_sx', 'nera', specchia(Sx.g)); { const z = Sx.f(0.0159, 0.2168); pezzo('carena_inf_sx', 'acciaio', vite([0.0159, 0.2168, -z - 0.0012], [0, 0, -1], 0.0078, 'b'), G.anello(0.004, 0.0098, 0.0016, [0.0159, 0.2168, -z - 0.0014], [0, 0, 1], { seg: 32 })); }
-  // puntale: parte centrale anteriore (T2310866) e parte inferiore (T2314265)
-  const sez = (x, hw, y0, y1, k) => { const P = []; for (let i = 0; i <= 20; i++) { const u = -1 + i / 10, z = hw * u; P.push([x + k * (1 - u * u), y0 + (y1 - y0) * Math.pow(Math.abs(u), 5), z]); } return P; };
-  pezzo('puntale_centrale', 'nera', guscio(verso(loft([[0.35, 0.185, 0.058], [0.353, 0.163, 0.05], [0.352, 0.146, 0.034], [0.336, 0.136, 0.03]].map(([x, y, z]) => Array.from({ length: 21 }, (_, i) => { const u = -1 + i / 10; return [x + 0.018 * (1 - u * u), y, z * u]; })), { chiuso: false, passi: 5, crease: 40 })), 0.0025));
-  pezzo('puntale_inferiore', 'plastica', guscio(verso(loft([[0.341, 0.036, 0.1355, 0.143], [0.29, 0.046, 0.1345, 0.142], [0.22, 0.054, 0.134, 0.141], [0.135, 0.058, 0.135, 0.142]].map(([x, hw, y0, y1]) => sez(x, hw, y0, y1, 0)), { chiuso: false, passi: 5 }), false), 0.0025));
-  for (const s of [1, -1]) pezzo('puntale_inferiore', 'viteNera', vite([0.2, 0.1345, 0.03 * s], [0, -1, 0], 0.005, 'b'));
+  { const q = daMisura('fondo_sx', s.fondoSx, { F: G.BASSO, pieghe: [{ linea: s.piegaSx, k: [-0.4, -0.43, -0.4, -0.35, -0.2, -0.05], R: 0.003, L: 0.1 }], lisc: 4e-3, L: 0.02, h: 0.0075, r: 0.0012, passoBordo: 0.006 }); pezzo('carena_inf_sx', 'nera', q.g); } // il fondo passa sotto lo scarico e arriva alla giunzione
+  const meta = P => [...P, ...P.slice(1, -1).reverse().map(p => [p[0], p[1], -p[2], ...(p[3] ? [1] : [])])]; // completa il lato sinistro
+  { // cornice attorno ai collettori (T2314265)
+    const c = C.cornice, q = daMisura('cornice', meta(c.bordo), { fori: [meta(c.foro)], F: FRONTE, lisc: 4e-3, L: 0.035, h: 0.012, r: 0.002, passoBordo: 0.005 }); pezzo('cornice_inferiore', 'plastica', q.g);
+    for (const [y, z] of c.rivetti) { const p = [q.f(-z, y) + 0.0002, y, z]; pezzo('cornice_inferiore', 'viteNera', G.anello(0.0065, 0.0105, 0.0016, p, [1, 0, 0], { seg: 32 }), vite([p[0] + 0.0004, y, z], [1, 0, 0], 0.0055, 'b')); } }
+  { // pannello sotto i fari (T2310866)
+    const c = C.sottoFari, q = daMisura('sotto_fari', meta(c.bordo), { punti: [...c.punti, ...c.punti.filter(p => p[2]).map(p => [p[0], p[1], -p[2]])], F: G.BASSO, lisc: 4e-3, L: 0.03, h: 0.008, r: 0.002, passoBordo: 0.005 }); pezzo('pannello_sotto_fari', 'plastica', q.g);
+    for (const s of [1, -1]) { const x = 0.66, z = 0.084 * s, y = -q.f(x, z); pezzo('pannello_sotto_fari', 'viteNera', G.anello(0.0085, 0.0135, 0.0016, [x, y, z], [-0.35, -1, 0], { seg: 36 }), vite([x, y - 0.0004, z], [-0.35, -1, 0], 0.0065, 'b')); } }
 }
 
 /* ---------------- codone (T2310934/44), sottocoda (T2310840) ---------------- */
@@ -238,11 +264,11 @@ function grafiche({ coppia, pezzo, campi }) {
     const bs = [b[0], -b[1]]; pezzo('carena_est_sx', 'scritta', sx('DaYTOna'.replace('Y', 'y'), -0.6455, 0.7262, bs, [0.0040, 0.0100], 0.0205, D, 0.0027)); pezzo('carena_est_sx', 'cifra', sx('660', -0.6335, 0.7135, bs, [0.0040, 0.0084], 0.0185, 0.0236, 0.0026)); }
   // contorno "660" a filo bianco, ricalcato dalla foto laterale ufficiale (fotogramma 0)
   const px = s => s.trim().split(/\s+/).map(t => { const v = t.endsWith('!'), [X, Y] = t.replace('!', '').split(',').map(Number); return [545 + X / 10.24, 470 + Y / 10.24, v]; });
-  const TR = [['92,108! 68,140 68,158 95,178 370,220 410,214 440,194 466,152 460,135 436,124 255,95!'], ['305,88! 480,114 502,104 530,75! 482,68!'], ['150,123! 395,158! 378,177! 140,140!', 1], ['527,240! 472,232 453,212 460,190 528,107 552,90 588,85 918,133! 892,166 868,172 590,128! 571,146! 820,182 848,193 855,208 848,226 812,265!'], ['545,182! 782,217! 768,235! 530,198!', 1], ['842,267! 922,162 948,146 985,142 1190,168 1218,180 1220,197 1160,288 1132,308 1096,317 1055,312!'], ['978,188! 1147,210! 1098,277! 918,255!', 1]];
+  const TR = [['92,108! 68,140 68,158 95,178 370,220 410,214 440,194 466,152 460,135 436,124 255,95!'], ['305,88! 480,114 502,104 530,75! 482,68!'], ['150,123! 395,158! 378,177! 140,140!', 1], ['527,240! 472,232 453,212 460,190 528,107 552,90 588,85 918,133! 892,166 868,172 590,128! 571,146! 820,182 848,193 855,208 848,226 812,265!'], ['545,182! 782,217! 768,235! 530,198!', 1], ['842,267! 922,162 948,146 985,142 1050,150 1115,158.5 1170,165.5 1200,171 1218,183 1221,199 1212,214 1160,288 1132,308 1096,317 1055,312!'], ['978,188! 1147,210! 1098,277! 918,255!', 1]];
   const zI = campi.inf, zE = campi.est; const M = 13.30704 + 0.0008, conv = ([u, v, w], z) => { const k = (M - z) / 4071.343; return [(u - 549.823) * k - 0.00806, 0.8068954 - (v - 321.4457) * k, w]; };
   for (const [s, ch] of TR) { const P = px(s); // divide il tracciato fra carena inferiore e lama della carena esterna
     const Q3 = P.map(p => { let q = conv(p, 0.15); const est = distSegno(campi.lama, q[0], q[1]) > 0; for (let i = 0; i < 4; i++) q = conv(p, (est ? zE : zI)(q[0], q[1])); return q; }); const R = G.spline(Q3.map(q => q[2] ? [q[0], q[1], 1] : [q[0], q[1]]), 0.003, { chiusa: !!ch }); if (ch) R.push(R[0]); const pezzi = []; let cur = null, lato0 = null;
-    for (const r of R) { const d = distSegno(campi.lama, r[0], r[1]), l = d > 0.0068 ? 'e' : d < -0.0005 ? 'i' : null; if (l !== lato0) { if (cur && cur.p.length > 1) pezzi.push(cur); cur = l ? { l, p: [] } : null; lato0 = l; } if (cur) cur.p.push(r.vivo ? [r[0], r[1], 1] : [r[0], r[1]]); } if (cur && cur.p.length > 1) pezzi.push(cur);
+    for (const r of R) { const d = distSegno(campi.lama, r[0], r[1]), l = d > campi.striscia + 0.0008 ? 'e' : d < -0.0015 ? 'i' : null; if (l !== lato0) { if (cur && cur.p.length > 1) pezzi.push(cur); cur = l ? { l, p: [] } : null; lato0 = l; } if (cur) cur.p.push(r.vivo ? [r[0], r[1], 1] : [r[0], r[1]]); } if (cur && cur.p.length > 1) pezzi.push(cur);
     for (const { l, p } of pezzi) pezzo((l === 'e' ? 'carena_est' : 'carena_inf') + '_dx', 'contorno', nastro(p, 0.0024, l === 'e' ? zE : zI, { passo: 0.004, alza: 0.0011 })); }
   contornoSinistro({ pezzo, campi });
   // stemma sul serbatoio (triangolo con cornice)
@@ -258,7 +284,7 @@ function contornoSinistro({ pezzo, campi }) {
     [502, 474, 22.024, '252,136! 200,166 170,215 150,290 133,370 127,430 150,480 205,508 300,495 440,465 600,440 728,421!', 0, 2.6], [502, 474, 22.024, '455,206! 370,215 314,235 292,280 278,350 274,390! 390,380 520,360 640,335 752,314!', 0, 2.6]];
   for (const [u0, v0, k, s, ch, larg] of TR) {
     const P = s.trim().split(/\s+/).map(t => { const v = t.endsWith('!'), [X, Y] = t.replace('!', '').split(',').map(Number), u = u0 + X / k, w = v0 + Y / k; let q = [0, 0], z = 0.15; for (let i = 0; i < 4; i++) { const m = (13.30704 + 0.0008 - z) / 4071.343; q = [0.00806 + (u - 549.823) * m, 0.8068954 - (w - 321.4457) * m]; z = (distSegno(lama, q[0], q[1]) > 0 ? zE : zI)(q[0], q[1]); } return v ? [...q, 1] : q; });
-    const Rr = G.spline(P, 0.003, { chiusa: !!ch }); if (ch) Rr.push(Rr[0]); const pezzi = []; let cur = null, l0 = null; for (const r of Rr) { const d = distSegno(lama, r[0], r[1]), l = d > 0.0068 ? 'e' : d < -0.0005 ? 'i' : null; if (l !== l0) { if (cur && cur.p.length > 1) pezzi.push(cur); cur = l ? { l, p: [] } : null; l0 = l; } if (cur) cur.p.push(r.vivo ? [r[0], r[1], 1] : [r[0], r[1]]); } if (cur && cur.p.length > 1) pezzi.push(cur);
+    const Rr = G.spline(P, 0.003, { chiusa: !!ch }); if (ch) Rr.push(Rr[0]); const pezzi = []; let cur = null, l0 = null; for (const r of Rr) { const d = distSegno(lama, r[0], r[1]), l = d > campi.striscia + 0.0008 ? 'e' : d < -0.0015 ? 'i' : null; if (l !== l0) { if (cur && cur.p.length > 1) pezzi.push(cur); cur = l ? { l, p: [] } : null; l0 = l; } if (cur) cur.p.push(r.vivo ? [r[0], r[1], 1] : [r[0], r[1]]); } if (cur && cur.p.length > 1) pezzi.push(cur);
     for (const { l, p } of pezzi) pezzo((l === 'e' ? 'carena_est' : 'carena_inf') + '_sx', 'contorno', nastro(p, larg / 1000, l === 'e' ? zE : zI, { F, passo: 0.004, alza: 0.0011 }));
   }
 }

@@ -38,7 +38,7 @@ async function avvia() {
 
   /* ---------- azioni ---------- */
   let elenco = null, guida = null, daVedere = 0; // daVedere: momento in cui rifare luci e ombre
-  const rinfresca = () => { elenco.aggiorna(); mostraScheda(P, azioni); margini(); aspetto(); chiedi(); };
+  const rinfresca = () => { elenco.aggiorna(); $('#tutta').hidden = !P.ambito && !P.solo; mostraScheda(P, azioni); margini(); aspetto(); chiedi(); };
   const aspetto = () => { scena.gusci = P.aspetto(); };
   // gruppo scomposto sulla moto montata: il resto diventa trasparente, altrimenti i pezzi attraverserebbero quelli vicini
   const esame = () => (P.isolatoDaSolo && P.gruppi.get(P.isolato)?.aperto ? P.isolato : null);
@@ -46,6 +46,7 @@ async function avvia() {
   const chiudiGruppi = () => { for (const g of P.gruppi.values()) P.apri(g.id, false); if (P.isolatoDaSolo) P.isola(null); };
   const azioni = {
     scegli(id, vola = false, cliccato = false) { // cliccato: scelto sulla moto, quindi già in vista
+      if (id && P.ambito && P.dato(id).sezione !== P.ambito) { esci(); P.limita(null); }
       if (P.solo && (!id || P.di(id)[0].gruppo.id !== P.isolato)) { P.apri(P.isolato, false); P.isola(null); }
       const g = esame(); if (P.isolatoDaSolo && (g ? !id || P.di(id).some(p => p.gruppo.id !== g) : id !== P.isolato)) esci(); P.scelto = id;
       if (id && !cliccato && !P.isolato && P.meta < 0.01 && !P.raggiX && P.nascosto(id)) { P.isola(id, true); vola = true; } // un pezzo interno non si vede: gli altri diventano trasparenti
@@ -53,15 +54,23 @@ async function avvia() {
     },
     indietro() { const g = P.solo ? P.isolato : esame(); azioni.scegli(g && P.scelto && P.scelto !== g ? g : null); }, // dal pezzo al suo gruppo scomposto, poi alla moto intera
     sorvola(id) { if (P.sopra === id) return; P.sopra = id; aspetto(); chiedi(); },
-    togli(id, si) { P.togli(id, si); if (si && P.isolato && P.di(P.isolato).every(p => p.tolto)) esci(); rinfresca(); },
+    togli(id, si) { P.togli(id, si); if (si && P.isolato && P.di(P.isolato).every(p => p.tolto)) esci(); if (si && P.ambito && !P.inVista().length) P.limita(null); rinfresca(); },
     isola(id) { const g = P.gruppi.get(P.isolato) || P.pezzi.get(P.isolato)?.gruppo; P.isola(id); if (!id && g?.aperto && P.meta < 0.01) P.isola(g.id, true); rinfresca(); if (id) azioni.centra(id); },
     isolaGruppo(id) { if (P.solo && P.isolato === id) { azioni.isola(null); return; } P.isola(id, false, true); rinfresca(); azioni.centra(id); }, // solo il gruppo: il resto sparisce
+    isolaCategoria(sezione) { // solo la categoria: dentro si può ancora scegliere, scomporre e isolare
+      if (P.ambito === sezione && !P.solo) { azioni.tutta(); return; } if (quote.accese) misure(false);
+      azioni.liberaGruppo(); P.limita(sezione); if (P.scelto && P.dato(P.scelto).sezione !== sezione) P.scelto = null; rinfresca(); pannello(false); allarga();
+    },
+    tutta() { azioni.liberaGruppo(); P.limita(null); rinfresca(); pannello(false); allarga(); },
+    liberaGruppo() { if (P.solo) P.apri(P.isolato, false); esci(); },
     apri(id) {
       const si = !P.gruppi.get(id).aperto; P.apri(id, si); if (!si && P.isolatoDaSolo && P.isolato === id) P.isola(null); if (si && P.meta < 0.01 && P.isolato !== id) P.isola(id, true);
       rinfresca(); if (si) azioni.centra(id);
     },
     centra(id) { const l = P.di(id).filter(p => !p.tolto); if (!l.length) return; margini(); const q = quadro(direzione(), l, l.length > 1 ? 1.2 : 1.6); q.distanza = Math.max(q.distanza, P.isolatoDaSolo ? 2.3 : 0.45); scena.vola(q, 0.75); chiedi(); }, // un pezzo interno si mostra da più lontano, per capire dove sta
   };
+  const allarga = () => { margini(); scena.vola(quadro(direzione()), 0.8); chiedi(); };
+  $('#tutta').addEventListener('click', () => azioni.tutta());
   elenco = creaElenco(P, azioni);
 
   // La camera segue l'esplosione mantenendo lo stesso ingrandimento relativo; se guardava da vicino, con tasti e pulsanti si allarga a tutta la moto.
@@ -76,10 +85,10 @@ async function avvia() {
 
   const premi = (id, si) => $(id).setAttribute('aria-pressed', String(si));
   function raggiX(si) { P.metteRaggiX(si); premi('#raggix', si); rinfresca(); }
-  function misure(si) { if (si) { pannello(false); chiudiGruppi(); if (P.meta > 0) esplodi(0); P.isola(null); } quote.mostra(si); premi('#misure', si); mostraMisure(righe, si, () => misure(false)); margini(); if (si) scena.vola(quadroMisure(), 0.8); rinfresca(); }
+  function misure(si) { if (si) { pannello(false); chiudiGruppi(); if (P.meta > 0) esplodi(0); P.limita(null); } quote.mostra(si); premi('#misure', si); mostraMisure(righe, si, () => misure(false)); margini(); if (si) scena.vola(quadroMisure(), 0.8); rinfresca(); }
   const quadroMisure = () => scena.inquadra([...P.scatole(P.elenco), ...quote.scatole], VISTE.intera.clone().setY(0.28));
   let gira = false, angolo = 30; const giri = () => { $('#giriOut').textContent = `${$('#giriVal').value} giri/min`; };
-  function motore(si) { gira = si; premi('#motore', si); $('#giri').hidden = !si; giri(); if (si && !P.raggiX && P.meta < 0.5) raggiX(true); chiedi(); }
+  function motore(si) { gira = si; if (si && P.ambito && P.ambito !== 'motore') azioni.tutta(); premi('#motore', si); $('#giri').hidden = !si; giri(); if (si && !P.raggiX && P.meta < 0.5) raggiX(true); chiedi(); }
   $('#raggix').addEventListener('click', () => raggiX(!P.raggiX)); $('#misure').addEventListener('click', () => misure(!quote.accese)); $('#motore').addEventListener('click', () => motore(!gira)); $('#giriVal').addEventListener('input', giri);
   $('#ruota').addEventListener('click', () => { scena.controls.autoRotate = !scena.controls.autoRotate; premi('#ruota', scena.controls.autoRotate); chiedi(); });
 
@@ -94,7 +103,7 @@ async function avvia() {
   const pausa = ms => new Promise(r => setTimeout(r, ms));
   function fermaGuida() { if (guida) guida.ferma = true; guida = null; $('#guidato').textContent = 'Smontaggio guidato'; }
   async function avviaGuida() {
-    const io = guida = { ferma: false }; $('#guidato').textContent = 'Ferma lo smontaggio'; if (quote.accese) misure(false); chiudiGruppi(); if (P.isolato) P.isola(null); if (P.raggiX) raggiX(false); if (P.meta > 0) { esplodi(0); await pausa(1800); }
+    const io = guida = { ferma: false }; $('#guidato').textContent = 'Ferma lo smontaggio'; if (quote.accese) misure(false); chiudiGruppi(); if (P.isolato || P.ambito) P.limita(null); if (P.raggiX) raggiX(false); if (P.meta > 0) { esplodi(0); await pausa(1800); }
     for (const id of SMONTAGGIO) { const l = P.di(id).filter(p => !p.tolto); if (!l.length) continue; if (io.ferma) return; azioni.scegli(id); const q = quadro(direzione(), montati()); scena.vola(q, 0.9); chiedi(); await pausa(800); for (const p of l) { if (io.ferma) return; P.togli(p.id, true); chiedi(); await pausa(Math.min(130, 900 / l.length)); } rinfresca(); await pausa(1250); }
     if (!io.ferma) { azioni.scegli(null); avviso('Smontaggio finito: è rimasto il telaio. Premi «Rimonta tutto» per ricominciare.', 6000); fermaGuida(); }
   }
@@ -127,9 +136,9 @@ async function avvia() {
   document.addEventListener('visibilitychange', () => { if (!document.hidden) chiedi(); });
   addEventListener('keydown', e => {
     if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA)$/.test(e.target.tagName) && e.target.type !== 'range' && e.target.type !== 'checkbox' || document.querySelector('dialog[open]')) return; const k = e.key.toLowerCase(), s = P.scelto;
-    if (k === 'escape') { if ($('#pannello').classList.contains('aperto')) pannello(false); else if (guida) { fermaGuida(); rinfresca(); } else if (P.isolato && !P.isolatoDaSolo) azioni.isola(null); else if (s || P.isolato) azioni.indietro(); else if (quote.accese) misure(false); }
+    if (k === 'escape') { if ($('#pannello').classList.contains('aperto')) pannello(false); else if (guida) { fermaGuida(); rinfresca(); } else if (P.isolato && !P.isolatoDaSolo) azioni.isola(null); else if (s || P.isolato) azioni.indietro(); else if (P.ambito) azioni.tutta(); else if (quote.accese) misure(false); }
     else if (k === 'e') esplodi(P.meta > 0.5 ? 0 : 1); else if (k === 'x') raggiX(!P.raggiX); else if (k === 'm') misure(!quote.accese); else if (k === 'r') rimonta();
-    else if (s && k === 's') azioni.apri(P.gruppi.has(s) ? s : P.pezzi.get(s).gruppo.id); else if (s && k === 'i') azioni.isola(P.isolato === s && !P.solo ? null : s); else if (s && k === 'g') azioni.isolaGruppo(P.gruppi.has(s) ? s : P.pezzi.get(s).gruppo.id); else if (s && k === 'f') azioni.centra(s); else if (s && (k === 'h' || k === 'delete')) azioni.togli(s, !P.di(s).every(p => p.tolto));
+    else if (s && k === 's') azioni.apri(P.gruppi.has(s) ? s : P.pezzi.get(s).gruppo.id); else if (s && k === 'i') azioni.isola(P.isolato === s && !P.solo ? null : s); else if (s && k === 'g') azioni.isolaGruppo(P.gruppi.has(s) ? s : P.pezzi.get(s).gruppo.id); else if ((s || P.ambito) && k === 'c') azioni.isolaCategoria(s ? P.dato(s).sezione : P.ambito); else if (s && k === 'f') azioni.centra(s); else if (s && (k === 'h' || k === 'delete')) azioni.togli(s, !P.di(s).every(p => p.tolto));
   });
 
   /* ---------- ciclo di disegno: gira solo finché serve ---------- */

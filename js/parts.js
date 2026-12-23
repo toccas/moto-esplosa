@@ -80,7 +80,7 @@ const p = (id, nome, sub, ricambi, desc, altro = {}) => { const o = { id, nome, 
 
 /* ================ CARROZZERIA ================ */
 
-g('g_cupolino', 'Cupolino e parabrezza', 'carrozzeria', [18706], [0.8, 0.26, 0], 'Il muso della moto con tutto quello che lo sostiene: telaietto, pannelli interni, griglia e parabrezza.');
+g('g_cupolino', 'Cupolino e parabrezza', 'carrozzeria', [18706, 18704], [0.8, 0.26, 0], 'Il muso della moto con tutto quello che lo sostiene: telaietto, pannelli interni, griglia e parabrezza.');
 p('cupolino', 'Cupolino', [0.14, 0.02, 0], [['T2311660@A', 18706, 5, 1, 'COCKPIT']], 'Guscio verniciato del muso. Accoglie i due fari e la griglia centrale e si unisce alle carene esterne.');
 p('contorno_faro_dx', 'Contorno faro destro', [0.04, -0.08, 0.16], [['T2316270', 18706, 9, 1, 'SURROUND, HEADLIGHT, RH, MLDG']], 'Cornice nera fra il faro e il cupolino.');
 p('contorno_faro_sx', 'Contorno faro sinistro', [0.04, -0.08, -0.16], [['T2316271', 18706, 8, 1, 'SURROUND, HEADLIGHT, LH, MLDG']], 'Cornice nera fra il faro e il cupolino.');
@@ -91,31 +91,31 @@ p('supporto_vetro', 'Supporto del parabrezza', [-0.02, 0.13, 0], [['T2310955', 1
 p('pannello_interno_dx', 'Pannello interno destro', [-0.1, 0.03, 0.2], [['T2311336', 18706, 11, 1, 'INFILL, COCKPIT, RH, MLDG']], 'Chiude il cupolino dal lato del pilota, accanto alla strumentazione.');
 p('pannello_interno_sx', 'Pannello interno sinistro', [-0.1, 0.03, -0.2], [['T2311337', 18706, 10, 1, 'INFILL, COCKPIT, LH, MLDG']], 'Chiude il cupolino dal lato del pilota, accanto alla strumentazione.');
 p('pannello_centrale', 'Pannello centrale', [-0.17, 0.05, 0], [['T2311338', 18706, 3, 1, 'INFILL, COCKPIT, CENTRE, MLDG']], 'Unisce i due pannelli interni sotto la strumentazione.');
+p('pannello_sotto_fari', 'Pannello sotto i fari', [-0.06, -0.3, 0], [['T2310866', 18704, 2, 1, 'INFILL, FAIRING, MLDG, CENTRE']], 'Chiude il muso da sotto, fra i due fari e la forcella, e copre il regolatore di tensione.');
 p('telaietto_ant', 'Telaietto anteriore', [-0.24, -0.04, 0], [['T2319266', 18706, 4, 1, 'SUBFRAME, FRONT, FAB, PAINTED']], 'Struttura in tubo fissata al cannotto di sterzo: regge faro, strumentazione, specchietti e cupolino.');
 p('carenino_cannotto_dx', 'Carenino del cannotto destro', [-0.3, -0.1, 0.16], [['T2312278', 18706, 13, 1, 'COCKPIT, HEADSTOCK, RH, MLDG']], 'Copre lo spazio fra il cannotto di sterzo e la carena esterna.');
 p('carenino_cannotto_sx', 'Carenino del cannotto sinistro', [-0.3, -0.1, -0.16], [['T2312277', 18706, 12, 1, 'COCKPIT, HEADSTOCK, LH, MLDG']], 'Copre lo spazio fra il cannotto di sterzo e la carena esterna.');
 
 g('g_carene_dx', 'Carena destra', 'carrozzeria', [18704], [0.02, 0, 0.76], 'Tutti i pannelli del fianco, dalle prese laterali alla carena inferiore.');
-p('carena_est_dx', 'Carena esterna destra', [0.1, 0.02, 0.2], [['T2310868@A', 18704, 4, 1, 'FAIRING, OUTER, RH']], 'Il pannello più grande, con la scritta DAYTONA 660. La punta nera scende davanti fino al puntale.');
-p('carena_int_dx', 'Carena interna destra', [0, 0.06, 0.05], [['T2310860@B', 18704, 6, 1, 'FAIRING, INNER, RH']], 'Pannello scuro dietro la carena esterna: forma la cornice dell’apertura laterale.');
+p('carena_est_dx', 'Carena esterna destra', [0.1, 0.02, 0.2], [['T2310868@A', 18704, 4, 1, 'FAIRING, OUTER, RH']], 'Il pannello più grande, con la scritta DAYTONA 660. La punta nera scende davanti fino alla cornice inferiore.');
+p('carena_int_dx', 'Carena interna destra', [0, 0.06, 0.05], [['T2310860@B', 18704, 6, 1, 'FAIRING, INNER, RH']], 'Pannello scuro dietro la carena esterna: forma la cornice dell’apertura laterale, attraversata dalla modanatura con filetto argento.');
 p('deflettore_dx', 'Deflettore destro', [-0.08, 0.12, 0.32], [['T2310916@A', 18704, 18, 1, 'DEFLECTOR, RH']], 'Appendice verniciata a C attorno all’apertura laterale.');
-p('inserto_dx', 'Inserto carena destro', [-0.02, -0.04, 0.34], [['T2314264', 18704, 10, 1, 'INFILL, FAIRING, MLDG, RH']], 'Modanatura con filetto argento che attraversa l’apertura laterale.');
+p('lato_interno_dx', 'Pannello interno destro', [0.12, -0.02, -0.22], [['T2314264', 18704, 10, 1, 'INFILL, FAIRING, MLDG, RH']], 'Pannello nero rivolto verso la ruota: riveste l’interno della carena, dal faro al fianco del radiatore.');
 p('infill_serb_dx', 'Fascia sotto serbatoio destra', [-0.08, 0.2, 0.02], [['T2314281', 18704, 16, 1, 'TANK INFILL, MLDG, RH']], 'Riempimento nero fra serbatoio, telaio e carena.');
-p('carena_inf_dx', 'Carena inferiore destra', [0.04, -0.2, 0.1], [['T2310864@B', 18704, 12, 1, 'FAIRING, LOWER, RH']], 'Pannello scuro con il numero 660 a filo. Le due carene inferiori hanno forma diversa: a destra passa lo scarico.');
+p('carena_inf_dx', 'Carena inferiore destra', [0.04, -0.2, 0.1], [['T2310864@B', 18704, 12, 1, 'FAIRING, LOWER, RH']], 'Pannello scuro con il numero 660 a filo. In basso ha un’apertura da cui si vede il tubo di scarico; la carena sinistra è chiusa.');
 p('staffe_carena_dx', 'Staffe carena destre', [0, 0.02, -0.12], [['T2311160', 18704, 8, 1, 'BRKT, FAIRING INFILL, RH, UPPER'], ['T2311162', 18704, 14, 1, 'BRKT, FAIRING INFILL, RH, LOWER'], ['T2317705', 18704, 20, 1, 'BRKT, FAIRING, LOWER, RH']], 'Staffe in metallo che fissano le carene al telaio e al motore.');
 
 g('g_carene_sx', 'Carena sinistra', 'carrozzeria', [18704], [0.02, 0, -0.76], 'Tutti i pannelli del fianco, dalle prese laterali alla carena inferiore.');
-p('carena_est_sx', 'Carena esterna sinistra', [0.1, 0.02, -0.2], [['T2310867@A', 18704, 3, 1, 'FAIRING, OUTER, LH']], 'Il pannello più grande, con la scritta DAYTONA 660. La punta nera scende davanti fino al puntale.');
-p('carena_int_sx', 'Carena interna sinistra', [0, 0.06, -0.05], [['T2310859@B', 18704, 5, 1, 'FAIRING, INNER, LH']], 'Pannello scuro dietro la carena esterna: forma la cornice dell’apertura laterale.');
+p('carena_est_sx', 'Carena esterna sinistra', [0.1, 0.02, -0.2], [['T2310867@A', 18704, 3, 1, 'FAIRING, OUTER, LH']], 'Il pannello più grande, con la scritta DAYTONA 660. La punta nera scende davanti fino alla cornice inferiore.');
+p('carena_int_sx', 'Carena interna sinistra', [0, 0.06, -0.05], [['T2310859@B', 18704, 5, 1, 'FAIRING, INNER, LH']], 'Pannello scuro dietro la carena esterna: forma la cornice dell’apertura laterale, attraversata dalla modanatura con filetto argento.');
 p('deflettore_sx', 'Deflettore sinistro', [-0.08, 0.12, -0.32], [['T2310917@A', 18704, 17, 1, 'DEFLECTOR, LH']], 'Appendice verniciata a C attorno all’apertura laterale.');
-p('inserto_sx', 'Inserto carena sinistro', [-0.02, -0.04, -0.34], [['T2314263', 18704, 9, 1, 'INFILL, FAIRING, MLDG, LH']], 'Modanatura con filetto argento che attraversa l’apertura laterale.');
+p('lato_interno_sx', 'Pannello interno sinistro', [0.12, -0.02, 0.22], [['T2314263', 18704, 9, 1, 'INFILL, FAIRING, MLDG, LH']], 'Pannello nero rivolto verso la ruota: riveste l’interno della carena, dal faro al fianco del radiatore.');
 p('infill_serb_sx', 'Fascia sotto serbatoio sinistra', [-0.08, 0.2, -0.02], [['T2314280', 18704, 15, 1, 'TANK INFILL, MLDG, LH']], 'Riempimento nero fra serbatoio, telaio e carena.');
 p('carena_inf_sx', 'Carena inferiore sinistra', [0.04, -0.2, -0.1], [['T2310865@B', 18704, 11, 1, 'FAIRING, LOWER, LH']], 'Pannello scuro con il numero 660 a filo. Le due carene inferiori hanno forma diversa: a destra passa lo scarico.');
 p('staffe_carena_sx', 'Staffe carena sinistre', [0, 0.02, 0.12], [['T2311161', 18704, 7, 1, 'BRKT, FAIRING INFILL, LH, UPPER'], ['T2311163', 18704, 13, 1, 'BRKT, FAIRING INFILL, LH, LOWER']], 'Staffe in metallo che fissano le carene al telaio e al motore.');
 
-g('g_puntale', 'Puntale', 'carrozzeria', [18704], [0.72, -0.5, 0], 'La parte bassa davanti al motore, che unisce le due carene inferiori.');
-p('puntale_centrale', 'Puntale centrale', [0.06, 0.08, 0], [['T2310866', 18704, 2, 1, 'INFILL, FAIRING, MLDG, CENTRE']], 'Raccordo anteriore fra le due carene inferiori.');
-p('puntale_inferiore', 'Puntale inferiore', [0, -0.08, 0], [['T2314265', 18704, 1, 1, 'INFILL, FAIRING, MLDG, LOWER']], 'Fondo in plastica fra le due carene inferiori, sotto i collettori.');
+g('g_cornice', 'Cornice inferiore', 'carrozzeria', [18704], [0.72, -0.5, 0], 'La cornice nera davanti ai collettori, che unisce le due carene.');
+p('cornice_inferiore', 'Cornice inferiore', [0, 0, 0], [['T2314265', 18704, 1, 1, 'INFILL, FAIRING, MLDG, LOWER']], 'Cornice triangolare nera sotto il radiatore: unisce le due carene davanti e lascia passare i collettori di scarico.');
 
 g('g_coda', 'Codone', 'carrozzeria', [18703], [-0.66, 0.42, 0], 'I pannelli della coda, dalla sella al fanale posteriore.');
 p('coda_dx', 'Fianco del codone destro', [0, 0.02, 0.18], [['T2310934@B', 18703, 2, 1, 'BODYWORK, RHR']], 'Pannello verniciato scuro che va dalla sella al fanale posteriore.');
@@ -192,7 +192,7 @@ p('mozzo_frizione', 'Mozzo della frizione', [0, 0, 0.09], [['T1176202', 18685, 1
 p('dischi_frizione', 'Dischi della frizione', [0, 0, 0.17], [['T1176205', 18685, 7, 1, 'CLUTCH PLATE'], ['T1176206', 18685, 8, 1, 'CLUTCH PLATE'], ['T1176203', 18685, 10, 1, 'FRICTION DISK']], 'Pacco di dischi lisci e dischi con materiale d’attrito, alternati.');
 p('spingidisco', 'Piatto spingidisco', [0, 0, 0.25], [['T1176208', 18685, 6, 1, 'CLUTCH PRESSURE PLATE']], 'Preme il pacco dischi; quando tiri la leva si stacca.');
 p('molle_frizione', 'Molle della frizione', [0, 0, 0.33], [['T1176225', 18685, 4, 3, 'SPRING, CLUTCH']], 'Tre molle che tengono premuti i dischi.');
-p('leva_disinnesto', 'Leva di disinnesto', [-0.12, 0.1, 0.16], [['T1176199', 18685, 30, 1, 'LIFTER ARM ASSY']], 'Il cavo della frizione tira questa levetta sul coperchio destro.');
+p('leva_disinnesto', 'Leva di disinnesto', [-0.12, -0.12, 0.2], [['T1176199', 18685, 30, 1, 'LIFTER ARM ASSY']], 'Sta in basso, sotto il coperchio frizione: il cavo la tira e l’alberino dentato stacca la frizione.');
 
 g('g_cambio', 'Cambio', 'motore', [18683, 18687], [-0.42, -0.64, 0], 'Sei marce sempre in presa, scelte da tamburo e forchette.');
 p('albero_primario', 'Albero primario', [0.02, 0.09, 0], [['T1185522', 18683, 4, 1, 'GEARBOX, INPUT, ASSY']], 'Riceve il moto dalla frizione. Porta gli ingranaggi conduttori delle sei marce.');
@@ -207,13 +207,14 @@ p('catena_pompa', 'Catena della pompa', [-0.06, 0.06, 0.16], [['T1210121', 18774
 p('pescante_olio', 'Pescante', [-0.04, -0.1, 0], [['T1210247', 18774, 30, 1, 'PICK-UP, OIL']], 'Aspira l’olio dal fondo della coppa.');
 p('filtro_olio', 'Filtro dell’olio', [0.12, -0.02, 0.06], [['T1218001', 18774, 13, 1, 'FILTER, OIL, OES']], 'Cartuccia a vite davanti al motore. Si cambia a ogni tagliando.');
 p('scambiatore', 'Scambiatore olio-acqua', [0.14, 0.1, 0.1], [['T1216504', 18774, 23, 1, 'HEAT EXCHANGER, OIL/WATER, ALU']], 'Usa il liquido di raffreddamento per togliere calore all’olio.');
+p('asta_olio', 'Asta di livello olio', [-0.02, -0.04, 0.14], [['T1210304', 18774, 33, 1, 'DIPSTICK, OIL LEVEL']], 'Tappo con asta sotto il coperchio frizione: si svita per controllare il livello dell’olio.');
 p('sensore_olio', 'Pressostato olio', [0.16, 0.05, -0.02], [['T1210091', 18774, 14, 1, 'PRESSURE SWITCH, OIL']], 'Accende la spia quando la pressione dell’olio è troppo bassa.');
 
 g('g_coperchi_dx', 'Coperchi motore, lato destro', 'motore', [18775], [0, -0.6, 0.9], 'I coperchi che chiudono frizione, albero motore e contralbero.');
-p('cop_frizione', 'Coperchio frizione', [-0.02, 0.02, 0], [['T1266016', 18775, 8, 1, 'COVER, CLUTCH, GREY, ASSY']], 'Coperchio grande sul lato destro, con il triangolo Triumph e il bocchettone dell’olio.');
+p('cop_frizione', 'Coperchio frizione', [-0.02, 0.02, 0], [['T1266016', 18775, 8, 1, 'COVER, CLUTCH, GREY, ASSY']], 'Coperchio grande sul lato destro, con il triangolo Triumph: tappo dell’olio in alto dietro, leva della frizione in basso.');
 p('cop_albero', 'Coperchio albero motore', [0.1, -0.02, 0.04], [['T1267006', 18775, 21, 1, 'COVER, CRANK']], 'Chiude il vano della catena di distribuzione.');
-p('cop_contralbero', 'Coperchio contralbero', [0.12, -0.05, 0.14], [['T1260556', 18775, 23, 1, 'COVER, BALANCER, WET PAINT']], 'Piccolo coperchio tondo davanti alla frizione.');
-p('tappo_olio', 'Tappo di carico olio', [-0.03, -0.02, 0.12], [['T1260249', 18775, 14, 1, 'OIL FILLER CAP']], 'Da qui si versa l’olio motore.');
+p('cop_contralbero', 'Coperchio contralbero', [0.12, -0.05, 0.14], [['T1260556', 18775, 23, 1, 'COVER, BALANCER, WET PAINT']], 'Coperchio tondo con quattro viti, in basso davanti: chiude l’albero di equilibratura.');
+p('tappo_olio', 'Tappo di carico olio', [-0.05, 0.08, 0.06], [['T1260249', 18775, 14, 1, 'OIL FILLER CAP']], 'In alto dietro sul coperchio frizione: da qui si versa l’olio motore.');
 p('guarnizioni_carter', 'Guarnizioni dei coperchi', [0, 0, 0], [['T1260258', 18775, 11, 1, 'GASKET, CLUTCH COVER'], ['T1267900', 18775, 17, 1, 'GASKET, ALTERNATOR COVER'], ['T1260264', 18775, 22, 1, 'GASKET, CRANK COVER'], ['T1260267', 18775, 24, 1, 'GASKET, BALANCER COVER']], 'Una guarnizione per coperchio: frizione, alternatore, albero motore e contralbero.', { dir: [0, -0.62, 0] });
 p('cop_sfiato', 'Coperchio dello sfiato', [-0.06, 0.04, 0], [['T1262550', 18775, 4, 1, 'ASSEMBLY, COVER, BREATHER']], 'Sopra il cambio: separa l’olio dai vapori che tornano nella scatola filtro.', { dir: [-0.26, -0.46, 0.12] });
 
@@ -227,7 +228,7 @@ p('rotore', 'Rotore dell’alternatore', [0, 0, -0.14], [['T1304200', 18694, 4, 
 p('statore', 'Statore dell’alternatore', [0, 0, -0.26], [['T1304201', 18694, 5, 1, 'ALTERNATOR, STATOR']], 'Bobine fisse che producono la corrente.');
 p('ingranaggi_avviamento', 'Ingranaggi di avviamento', [-0.03, 0.14, -0.08], [['T1220550', 18684, 1, 1, 'GEAR, STARTER IDLER'], ['T1220660', 18684, 5, 1, 'GEAR, STARTER DRIVE']], 'Riducono i giri del motorino e ne aumentano la forza.');
 p('motorino_avviamento', 'Motorino di avviamento', [-0.12, 0.2, -0.04], [['T1312223', 18694, 10, 1, 'STARTER MOTOR']], 'Motore elettrico che fa partire il tre cilindri.');
-p('regolatore', 'Regolatore di tensione', [0, 0, 0], [['T1300679', 18694, 1, 1, 'REGULATOR RECTIFIER, 50A'], ['T2503909', 18694, 3, 1, 'BRACKET, REGULATOR']], 'Trasforma e regola la corrente dell’alternatore (50 A) per la batteria. Sta nel muso, su una staffa.', { dir: [0.46, 0.22, -0.36] });
+p('regolatore', 'Regolatore di tensione', [0, 0, 0], [['T1300679', 18694, 1, 1, 'REGULATOR RECTIFIER, 50A'], ['T2503909', 18694, 3, 1, 'BRACKET, REGULATOR']], 'Trasforma e regola la corrente dell’alternatore (50 A) per la batteria. Sta nel muso, su una staffa, coperto da sotto dal pannello sotto i fari.', { dir: [0.46, 0.22, -0.36] });
 
 /* ================ ALIMENTAZIONE, SCARICO, RAFFREDDAMENTO ================ */
 
@@ -330,7 +331,7 @@ p('blocchetto_sx', 'Blocchetto elettrico sinistro', [0.05, 0.13, -0.1], [['T2045
 g('g_com_frizione', 'Comando della frizione', 'ciclistica', [18709], [0.24, 0.54, -0.02], 'Leva e cavo sul lato sinistro del manubrio.');
 p('leva_frizione', 'Leva della frizione', [0.14, 0, -0.18], [['T2043870', 18709, 2, 1, 'LEVER, CLUTCH'], ['T2047835', 18709, 1, 1, 'CLUTCH LEVER ASSY']], 'Tira il cavo e stacca il motore dal cambio.');
 p('supporto_frizione', 'Supporto della leva', [0.12, 0.05, -0.1], [['T2046082', 18709, 3, 1, 'BRACKET, LEVER, CLUTCH, NO BOSS']], 'Attacco della leva al semimanubrio.');
-p('cavo_frizione', 'Cavo della frizione', [0, 0.04, -0.3], [['T2047811', 18709, 10, 1, 'CABLE, CLUTCH']], 'Dalla leva al coperchio destro del motore.', { dir: [0.1, 0.34, -0.2] });
+p('cavo_frizione', 'Cavo della frizione', [0, 0.04, -0.3], [['T2047811', 18709, 10, 1, 'CABLE, CLUTCH']], 'Dalla leva al manubrio scende davanti al motore e arriva in basso a destra, alla leva di disinnesto.', { dir: [0.1, 0.34, -0.2] });
 
 g('g_ruota_ant', 'Ruota anteriore', 'ciclistica', [18682], [0.84, -0.04, 0], 'Cerchio in alluminio a cinque razze, 17 x 3,5 pollici.');
 p('cerchio_ant', 'Cerchio anteriore', [0, 0, 0], [['T2001491', 18682, 1, 1, 'WHEEL ASSY, FR, SPARES, ROW']], 'Alluminio fuso, cinque razze, 17 x 3,5 pollici.');
@@ -439,7 +440,7 @@ p('vano_batteria', 'Vano batteria', [0, -0.09, 0], [['T2310844', 18722, 1, 1, 'B
 p('cop_centralina', 'Coperchio della centralina', [-0.1, 0.16, 0], [['T2505889', 18692, 24, 1, 'ECU COVER, MLDG']], 'Protegge la centralina motore.');
 p('sensore_caduta', 'Sensore di caduta', [-0.02, 0.2, -0.08], [['T2502455', 18692, 6, 1, 'SWITCH, FALL DETECTION']], 'Spegne il motore se la moto cade.');
 p('rele_avviamento', 'Teleruttore di avviamento', [-0.02, 0.2, 0.09], [['T1310120', 18692, 4, 1, 'STARTER SOLENOID, FUSED']], 'Dà corrente al motorino quando premi il pulsante. Contiene il fusibile principale.');
-p('clacson', 'Clacson', [0, 0, 0], [['T2506311', 18692, 8, 1, 'HORN ASSY, 440HZ']], 'Avvisatore acustico da 440 Hz.', { dir: [0.4, 0.06, -0.46] });
+p('clacson', 'Clacson', [0, 0, 0], [['T2506311', 18692, 8, 1, 'HORN ASSY, 440HZ']], 'Avvisatore acustico da 440 Hz. Sta al centro, davanti al cannotto di sterzo.', { dir: [0.5, 0.06, -0.3] });
 p('cablaggio', 'Cablaggio principale', [0, 0, 0], [['T2505709', 18692, 1, 1, 'HARNESS, MAIN']], 'Fascio di cavi che attraversa tutta la moto. Il percorso qui è semplificato.', { dir: [0, 0.1, -1.02] });
 
 g('g_gestione', 'Gestione del motore', 'elettrico', [18696], [0, 0, 0], 'Centralina, sensori e accensione.');
@@ -462,7 +463,7 @@ export const RAGGI_X = new Set([
 
 // Smontaggio guidato: gruppi o singoli pezzi, dall'esterno verso l'interno. Il telaio resta per ultimo e non si smonta.
 export const SMONTAGGIO = [
-  'g_selle', 'g_specchi', 'g_copserb', 'g_carene_dx', 'g_carene_sx', 'g_puntale', 'g_cupolino', 'g_luci', 'g_coda', 'g_portatarga', 'g_strumenti',
+  'g_selle', 'g_specchi', 'g_copserb', 'g_carene_dx', 'g_carene_sx', 'g_cornice', 'g_cupolino', 'g_luci', 'g_coda', 'g_portatarga', 'g_strumenti',
   'g_serbatoio', 'g_airbox', 'g_impianto', 'g_emissioni', 'g_corpi', 'g_scarico', 'g_raffreddamento', 'g_parafango', 'g_com_freno_ant', 'g_com_frizione',
   'g_freno_ant', 'g_ruota_ant', 'g_manubrio', 'g_forcella', 'g_com_freno_post', 'g_freno_post', 'g_abs', 'g_com_cambio', 'g_cavalletto', 'g_pedane_dx', 'g_pedane_sx',
   'g_trasmissione', 'g_ruota_post', 'g_forcellone', 'g_sospensione', 'g_coperchi_dx', 'g_coperchi_sx', 'g_avviamento', 'g_frizione', 'g_gestione',

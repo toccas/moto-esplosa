@@ -3,7 +3,7 @@
 La moto in 3D nel browser: la giri, la esplodi, la smonti pezzo per pezzo.
 Ogni pezzo ha nome, codice ricambio e collegamento alla sua tavola del catalogo.
 
-- **264 pezzi** in **48 gruppi**, con **300 codici** presi da **51 tavole** del catalogo ricambi
+- **265 pezzi** in **48 gruppi**, con **301 codici** presi da **51 tavole** del catalogo ricambi
 - i **3 colori ufficiali 2025** (cambiano anche i codici dei pezzi verniciati)
 - **12 misure** ricalcolate sulla geometria 3D e confrontate con la scheda tecnica Triumph
 - motore che gira, con pistoni, bielle, alberi a camme e valvole in fase
@@ -31,6 +31,8 @@ Aprire `index.html` con un doppio clic **non** funziona: i browser bloccano i mo
 | Scomporre solo un gruppo | *Scomponi il gruppo* nella scheda, oppure tasto **S** |
 | Mettere in risalto un pezzo (il resto diventa trasparente) | *Isola*, oppure tasto **I** |
 | Vedere solo un gruppo (il resto sparisce) | *Isola gruppo* nella scheda, oppure tasto **G** |
+| Vedere solo una categoria: carrozzeria, motore, ciclistica, freni… | clic sul nome o su *Isola* nell'elenco, *Isola categoria* nella scheda, oppure tasto **C** |
+| Rivedere la moto intera | *Tutta la moto* in basso |
 | Centrare un pezzo | *Centra*, oppure tasto **F** |
 | Vedere dentro | *Raggi X*, oppure tasto **X** |
 | Vedere le misure | *Misure*, oppure tasto **M** |
@@ -67,10 +69,13 @@ Le tavole del catalogo non riportano misure, quindi le forme vengono dai punti 3
 L'errore tipico è di 3–5 mm. La sagoma del modello si sovrappone a quella delle foto per l'88–94%, su 12 viste.
 Anche colori e riflessi sono tarati su quelle foto.
 
+**Ricavato dalle foto di una moto vera:** i pannelli neri davanti (sotto i fari, ai lati della forcella e attorno ai collettori), la posizione del clacson, l'apertura per lo scarico nella carena inferiore destra, i tubi e la piastra che si vedono lì, i coperchi destri del motore, la leva e il cavo della frizione, il tappo e l'asta dell'olio.
+La forma segue la tavola 18704, la posizione può sbagliare di 3–5 cm sotto il muso.
+
 **Approssimato:**
 
 - l'interno del motore e del cambio è schematico: numero e funzione dei pezzi sono giusti, le forme sono semplificate
-- la posizione delle parti elettriche nascoste (centraline, relè, cablaggi) è indicativa
+- la posizione delle parti elettriche nascoste (regolatore, centraline, relè, cablaggi) è indicativa
 - radiatore e pedali non si vedono bene in nessuna foto
 - mancano la serratura della sella (T2505742) e la sua mascherina (T2314283)
 - 7 pezzi non hanno un codice loro nel catalogo, per esempio i pneumatici e la targa

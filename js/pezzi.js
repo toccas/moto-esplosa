@@ -11,7 +11,7 @@ const verso = (v, meta, passo) => (meta > v ? Math.min(meta, v + passo) : Math.m
 
 export function creaPezzi({ moto, mats, suolo }) {
   const pezzi = new Map(), gruppi = new Map(), elenco = [];
-  const S = { pezzi, gruppi, elenco, esploso: 0, meta: 0, veloce: false, scelto: null, sopra: null, isolato: null, isolatoDaSolo: false, solo: false, raggiX: false, livrea: LIVREE[0], valido: true, daRifare: false, camera: null };
+  const S = { pezzi, gruppi, elenco, esploso: 0, meta: 0, veloce: false, scelto: null, sopra: null, isolato: null, isolatoDaSolo: false, solo: false, ambito: null, raggiX: false, livrea: LIVREE[0], valido: true, daRifare: false, camera: null };
 
   for (const d of GRUPPI) gruppi.set(d.id, { id: d.id, dato: d, pezzi: [], aperto: false, t: 0 });
   for (const d of PEZZI) {
@@ -36,16 +36,17 @@ export function creaPezzi({ moto, mats, suolo }) {
   /* ---------- aspetto: chi si vede, con quale materiale, in quale strato ---------- */
   const tenuti = new Set(), scelti = new Set(), sorvolati = new Set();
   const strato = p => (S.isolato && !tenuti.has(p) ? STRATO.esterno : S.raggiX && RAGGI_X.has(p.id) && !scelti.has(p) ? STRATO.interno : S.raggiX && p.dato.sezione === 'carrozzeria' && !scelti.has(p) ? STRATO.esterno : STRATO.normale);
-  // S.solo: del resto della moto non resta nemmeno la sagoma trasparente
-  S.inVista = () => elenco.filter(p => !p.tolto && (!S.solo || p.gruppo.id === S.isolato));
+  // S.ambito: si vede solo quella categoria; S.solo: si vede solo il gruppo isolato. Del resto non rimane nemmeno la sagoma trasparente.
+  const fuori = p => (S.ambito && p.dato.sezione !== S.ambito) || (S.solo && p.gruppo.id !== S.isolato);
+  S.inVista = () => elenco.filter(p => !p.tolto && !fuori(p));
   S.aspetto = () => {
     tenuti.clear(); scelti.clear(); sorvolati.clear(); S.di(S.isolato).forEach(p => tenuti.add(p)); S.di(S.scelto).forEach(p => scelti.add(p)); S.di(S.sopra).forEach(p => sorvolati.add(p));
     const nascondi = S.valido && !S.cameraDentro, fermi = S.esploso < 1e-3, tinta = S.solo && S.scelto === S.isolato ? null : 'scelto'; let gusci = false; // il gruppo visto da solo tiene i suoi colori
     for (const p of elenco) {
-      const altro = S.solo && !tenuti.has(p), via = p.t >= 1 || altro; p.forma.visible = !via; if (altro) p.strato = STRATO.esterno; if (via) continue;
+      const altro = fuori(p), via = p.t >= 1 || altro; p.forma.visible = !via; if (altro) p.strato = STRATO.esterno; if (via) continue;
       if (p.velo) { for (const o of p.maglie) { o.material = p.velo; o.layers.set(STRATO.normale); o.visible = true; } continue; }
       const l = p.strato = strato(p); if (l) gusci = true;
-      for (const o of p.maglie) { const u = o.userData; o.layers.set(l); o.material = l ? GUSCI[l] : materiale(u.base, scelti.has(p) && tinta ? tinta : sorvolati.has(p) ? 'sopra' : null); o.visible = l ? !(fermi && u.interna) : !(nascondi && u.coperta); }
+      for (const o of p.maglie) { const u = o.userData; o.layers.set(l); o.material = l ? GUSCI[l] : materiale(u.base, scelti.has(p) && tinta ? tinta : sorvolati.has(p) ? 'sopra' : null); o.visible = l ? !(fermi && u.interna && !S.ambito) : !(nascondi && u.coperta); }
     }
     return gusci;
   };
@@ -85,9 +86,10 @@ export function creaPezzi({ moto, mats, suolo }) {
   };
   S.apri = (id, si) => { const g = gruppi.get(id); if (si && !g.aperto) rischiara(g.pezzi); g.aperto = si; };
   S.isola = (id, daSolo = false, solo = false) => { S.isolato = id; S.isolatoDaSolo = !!id && daSolo; S.solo = !!id && solo; if (id) { if (!daSolo) for (const p of S.di(id)) p.tolto = false; rischiara(S.di(id)); } S.cambiato(); };
+  S.limita = sezione => { S.ambito = sezione; S.isola(null); if (!sezione) return; const l = elenco.filter(p => p.dato.sezione === sezione); if (l.every(p => p.tolto)) for (const p of l) p.tolto = false; rischiara(l); };
   S.metteRaggiX = si => { if (S.raggiX === si) return; S.raggiX = si; if (si) rischiara(elenco.filter(p => !strato(p))); S.cambiato(); };
   S.colora = L => { S.livrea = L; for (const m of Object.values(mats)) applicaLivrea(m, L); for (const { m, base, stato } of copie.values()) tingi(m, base, FORZA[stato]); };
-  S.rimonta = () => { for (const p of elenco) p.tolto = false; for (const g of gruppi.values()) g.aperto = false; S.isolato = null; S.isolatoDaSolo = S.solo = false; S.esplodi(0); S.cambiato(); };
+  S.rimonta = () => { for (const p of elenco) p.tolto = false; for (const g of gruppi.values()) g.aperto = false; S.isolato = S.ambito = null; S.isolatoDaSolo = S.solo = false; S.esplodi(0); S.cambiato(); };
 
   /* ---------- avanzamento nel tempo: true se qualcosa si è mosso ---------- */
   S.avanza = dt => {

@@ -181,7 +181,7 @@ export function cilindrico(o, k, e, R0) {
     a: (a, b, c) => { const t = a / R0, x = c * Math.cos(t), y = c * Math.sin(t); return [0, 1, 2].map(i => o[i] + k[i] * b + e[i] * x + f[i] * y); } };
 }
 /* opzioni: bordo [[a,b,(1=spigolo)]...], fori [[...]], campo(a,b), dietro(a,b)|null, t spessore, h passo, r raccordo spigolo,
-   pieghe [polilinee], F riferimento, crease, tondo (raggio di arrotondamento largo del bordo), o origine */
+   pieghe [polilinee, con .passo se va infittita], liscio (true o funzione: dove usare le normali esatte del campo), F riferimento, crease, tondo (raggio di arrotondamento largo del bordo), o origine */
 export function pannello({ bordo, fori = [], campo, dietro = null, t = 0.0025, h = 0.009, r = 0.0012, pieghe = [], F = LATO_DX, crease = 30, tondo = 0, tondoD = 0, soloFronte = false, o = [0, 0, 0], passoBordo = null, liscio = false }) {
   const pb = passoBordo || h * 0.75; const anelli = [spline(bordo, pb, { chiusa: true }), ...fori.map(f => spline(f, Math.min(pb, h * 0.6), { chiusa: true }))];
   anelli.forEach((A, i) => { if ((area2(A) > 0) !== (i === 0)) A.reverse(); });
@@ -192,7 +192,7 @@ export function pannello({ bordo, fori = [], campo, dietro = null, t = 0.0025, h
   const I = rientro(r); const est = anelli[0], buchi = anelli.slice(1);
   // punti interni
   const pts = [], inizio = []; for (const A of I) { inizio.push(pts.length); pts.push(...A); }
-  const nBordo = pts.length; const cr = pieghe.map(c => spline(c, h * 0.8).filter(p => dentro(est, p[0], p[1]) && !buchi.some(b => dentro(b, p[0], p[1])) && anelli.every(A => distBordo(A, p[0], p[1]) > h * 0.4))); for (const c of cr) pts.push(...c);
+  const nBordo = pts.length; const cr = pieghe.map(c => spline(c, c.passo || h * 0.8).filter(p => dentro(est, p[0], p[1]) && !buchi.some(b => dentro(b, p[0], p[1])) && anelli.every(A => distBordo(A, p[0], p[1]) > h * 0.4))); for (const c of cr) pts.push(...c);
   let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const p of est) { x0 = Math.min(x0, p[0]); x1 = Math.max(x1, p[0]); y0 = Math.min(y0, p[1]); y1 = Math.max(y1, p[1]); }
   const hy = h * 0.866; let riga = 0; for (let y = y0 + hy * 0.5; y < y1; y += hy, riga++) for (let x = x0 + (riga % 2 ? h * 0.5 : 0); x < x1; x += h) {
     if (!dentro(est, x, y) || buchi.some(b => dentro(b, x, y))) continue; if (I.some(A => distBordo(A, x, y) < h * 0.55)) continue; if (cr.some(c => c.length > 1 && distBordo(c, x, y, false) < h * 0.55)) continue; pts.push([x, y]); }
@@ -221,7 +221,7 @@ export function pannello({ bordo, fori = [], campo, dietro = null, t = 0.0025, h
   const G0 = finisci(pos, idx, crease, marca); if (!liscio) return G0;
   // normali esatte della faccia a vista, indipendenti dalla maglia (superfici raccordate lucide)
   const P = G0.attributes.position, N = G0.attributes.normal, I0 = G0.index.array, visti = new Uint8Array(P.count), zf = (x, y) => campo(x, y) - rol(x, y, tondo), D = 3e-4;
-  for (let k = 0; k < G0.userData.nf; k++) { const v = I0[k]; if (visti[v]) continue; visti[v] = 1; const q = inVista(F, [P.getX(v) - o[0], P.getY(v) - o[1], P.getZ(v) - o[2]]), gx = (zf(q[0] + D, q[1]) - zf(q[0] - D, q[1])) / (2 * D), gy = (zf(q[0], q[1] + D) - zf(q[0], q[1] - D)) / (2 * D), l = Math.hypot(gx, gy, 1); const n = [0, 1, 2].map(i => (-gx * F.u[i] - gy * F.v[i] + F.w[i]) / l); if (n[0] * N.getX(v) + n[1] * N.getY(v) + n[2] * N.getZ(v) > 0.7) N.setXYZ(v, ...n); }
+  for (let k = 0; k < G0.userData.nf; k++) { const v = I0[k]; if (visti[v]) continue; visti[v] = 1; const q = inVista(F, [P.getX(v) - o[0], P.getY(v) - o[1], P.getZ(v) - o[2]]); if (liscio !== true && !liscio(q[0], q[1])) continue; const gx = (zf(q[0] + D, q[1]) - zf(q[0] - D, q[1])) / (2 * D), gy = (zf(q[0], q[1] + D) - zf(q[0], q[1] - D)) / (2 * D), l = Math.hypot(gx, gy, 1); const n = [0, 1, 2].map(i => (-gx * F.u[i] - gy * F.v[i] + F.w[i]) / l); if (n[0] * N.getX(v) + n[1] * N.getY(v) + n[2] * N.getZ(v) > 0.7) N.setXYZ(v, ...n); }
   return G0;
 }
 // pezzo fuso/forgiato piatto: contorno, spessore fra w0 e w1, bordi arrotondati
