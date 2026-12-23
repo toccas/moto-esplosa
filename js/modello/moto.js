@@ -1,6 +1,7 @@
 // Assembla il modello completo: ogni pezzo è un gruppo con userData.partId uguale all'id in parts.js.
 import * as THREE from 'three';
 import { unisci, separa, suddividi } from './geo.js';
+import { VERNICIATI } from './materiali.js';
 import { carrozzeria } from './carrozzeria.js';
 import { ruote } from './ruote.js';
 import { freni } from './freni.js';
@@ -19,7 +20,7 @@ export async function costruisci(mats, passo = async () => {}) {
   const fissi = new Map();
   const ctx = { THREE, mats, root, parts, anim, gruppo, scarti: {},
     // aggiunge geometrie fisse a un pezzo, fuse per materiale
-    pezzo(id, mat, ...geo) { if (!fissi.has(id)) fissi.set(id, raccogli(gruppo(id))); const r = fissi.get(id); if (mat !== 'vernice' && mat !== 'nera') return r(mat, ...geo); for (const g of geo.flat(9)) if (g.userData.nf) { const [a, b] = separa(g); r(mat, a); r('plasticaOpaca', b); } else r(mat, g); }, // il retro delle carene non è verniciato
+    pezzo(id, mat, ...geo) { if (!fissi.has(id)) fissi.set(id, raccogli(gruppo(id))); const r = fissi.get(id); if (!VERNICIATI[mat]) return r(mat, ...geo); for (const g of geo.flat(9)) if (g.userData.nf) { const [a, b] = separa(g); r(mat, a); r('plasticaOpaca', b); } else r(mat, g); }, // il retro delle carene non è verniciato
     // geometrie che conservano le coordinate di trama
     pezzoUV(id, mat, ...geo) { for (const g of geo.flat(9)) { const m = new THREE.Mesh(g, mats[mat]); gruppo(id).add(m); } },
     // sottogruppo mobile (per l'animazione): restituisce { g, add(mat, ...geo) }

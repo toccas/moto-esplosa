@@ -76,12 +76,14 @@ export function creaScena(canvas) {
   };
 
   /* volo della camera attorno al centro, senza attraversare la moto */
-  let volo = null; const a = new THREE.Spherical(), b = new THREE.Spherical();
-  S.vola = ({ centro, dir, distanza }, durata = 0.8) => {
+  let volo = null, sospeso = null; const a = new THREE.Spherical(), b = new THREE.Spherical();
+  S.vola = (meta, durata = 0.8) => {
+    const { centro, dir, distanza } = meta; sospeso = null;
     a.setFromVector3(camera.position.clone().sub(controls.target)); b.setFromVector3(dir); b.radius = distanza; let dt = b.theta - a.theta; dt = Math.atan2(Math.sin(dt), Math.cos(dt)); if (b.phi < 0.02) dt = Math.atan2(Math.sin(-a.theta), Math.cos(-a.theta));
-    volo = { t: 0, durata: Math.max(durata, 1e-3), da: controls.target.clone(), a: centro.clone(), r0: Math.log(a.radius), r1: Math.log(b.radius), p0: a.phi, p1: b.phi, t0: a.theta, dt };
+    volo = { meta, t: 0, durata: Math.max(durata, 1e-3), da: controls.target.clone(), a: centro.clone(), r0: Math.log(a.radius), r1: Math.log(b.radius), p0: a.phi, p1: b.phi, t0: a.theta, dt };
   };
-  S.ferma = () => { volo = null; };
+  S.ferma = () => { sospeso = volo && volo.meta; volo = null; };
+  S.riprendi = () => { if (sospeso) S.vola(sospeso, 0.45); }; // un clic senza trascinare non interrompe il volo
   S.inVolo = () => !!volo;
   S.avanza = dt => {
     if (!volo) return false; volo.t = Math.min(1, volo.t + dt / volo.durata); const t = volo.t, k = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;

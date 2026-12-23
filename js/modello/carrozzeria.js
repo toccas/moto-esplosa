@@ -33,7 +33,7 @@ function carenaEsterna({ coppia, scarti, campi, pezzo }) {
   const nero = (x, y) => distSegno(conf, x, y) < 0 && distSegno(filoP, x, y) > 0 && distSegno(filoA, x, y) < 0;
   const [scuro, chiaro] = dividi(g, nero); coppia('carena_est', 'vernice', chiaro); coppia('carena_est', 'nera', scuro);
   // nervature e attacchi interni
-  for (const [x, y] of [[0.60, 0.84], [0.42, 0.80], [0.40, 0.56], [0.30, 0.50]]) { const z = f(x, y) - 0.003; coppia('carena_est', 'plasticaOpaca', cil([x, y, z], [x, y, z - 0.022], 0.009, 0.007, 16)); }
+  for (const [x, y] of [[0.60, 0.84], [0.42, 0.80], [0.40, 0.56], [0.30, 0.50]]) { const z = Math.min(...Array.from({ length: 9 }, (_, i) => f(x + (i && 0.0095 * Math.cos(i * 0.785)), y + (i && 0.0095 * Math.sin(i * 0.785))))) - 0.0035; coppia('carena_est', 'plasticaOpaca', cil([x, y, z], [x, y, z - 0.022], 0.009, 0.007, 16)); } // perni di fissaggio, sotto il punto più interno della superficie
   // staffe di fissaggio (T2311160/61/62/63, T2317705)
   coppia('staffe_carena', 'telaio', estruso([[0.29, 0.475, 1], [0.32, 0.475, 1], [0.335, 0.525, 1], [0.315, 0.535, 1]], [cerchio(0.305, 0.49, 0.004)], 0.186, 0.189, { spl: false }), scatola([0.322, 0.53, 0.165], 0.022, 0.003, 0.05, 0.001));
   coppia('staffe_carena', 'telaio', estruso([[0.585, 0.835, 1], [0.615, 0.84, 1], [0.61, 0.865, 1], [0.59, 0.862, 1]], [cerchio(0.6, 0.85, 0.004)], 0.186, 0.189, { spl: false }), tubo([[0.6, 0.845, 0.186], [0.6, 0.835, 0.15], [0.6, 0.83, 0.1]], 0.005, { rad: 8 }));
@@ -186,7 +186,7 @@ function parafangoAnteriore({ pezzo, coppia, daMisura, campi }) {
   const due = (mat, ...geo) => { for (const g of geo) pezzo('parafango_ant', mat, g, specchia(g)); }; // le gambe fanno parte del parafango (un solo ricambio)
   const s = C.parafango, F = cilindrico([Q.A[0], Q.A[1], 0], [0, 0, 1], [1, 0, 0], 0.3); const sim = P => P.map(p => [p[0], p[1], -p[2], ...(p[3] ? [1] : [])]);
   const B = [...s.bordo, ...sim(s.bordo).reverse().slice(1, -1)]; const punti = [...s.centro, ...mm('712,602,60 712,602,-60 760,592,48 760,592,-48 660,600,58 660,600,-58 690,583,88 690,583,-88 735,585,72 735,585,-72')];
-  const { g, f } = daMisura('parafango', B, { punti, F, lisc: 1.5e-3, L: 0.045, h: 0.0085, r: 0.0014, t: 0.0024 }); pezzo('parafango_ant', 'nera', g);
+  const { g, f } = daMisura('parafango', B, { punti, F, lisc: 1.5e-3, L: 0.045, h: 0.0085, r: 0.0014, t: 0.0024 }); pezzo('parafango_ant', 'neraBassa', g);
   // gambe: faccia esterna + faccia anteriore, unite da uno spigolo
   const zg = tabM([[0.36, 0.1105], [0.44, 0.111], [0.5, 0.1115], [0.545, 0.1105]]); const est = P2('645,554,0! 711,543,0! 721,518,0 730.5,471,0 741,436,0 752,404,0 760,386,0! 748,378,0! 727,392,0 712,420,0! 717,452,0! 706,462,0 698,488,0 690,511,0 677,527,0 662,541,0');
   due('nera', pannello({ bordo: contorno(est, 0.03), campo: (x, y) => zg(y) + 0.0002, t: 0.003, h: 0.008, r: 0.0012 }));

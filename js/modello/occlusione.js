@@ -13,7 +13,8 @@ const LUCI = THREE.ShaderChunk.lights_fragment_maps.replace('clearcoatRadiance +
 export function schermaLuce(m) {
   const lucido = RIFLESSI[m.name]; if (lucido) m.envMapRotation = GIRO;
   m.onBeforeCompile = s => {
-    if (lucido) { s.uniforms.tRiflessi = lucido; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D tRiflessi;').replace('#include <lights_fragment_maps>', LUCI); }
+    if (lucido) { s.uniforms.tRiflessi = lucido; s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D tRiflessi;').replace('#include <lights_fragment_maps>', LUCI)
+      .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\nmaterial.specularF90 = specularIntensity;'); } // sotto il trasparente la luce arriva sempre quasi di fronte: il metallo non sbianca a luce radente
     s.uniforms.uSchermo = SCHERMO; s.uniforms.uMisto = MISTO;
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec2 ao; uniform float uMisto; varying float vAo;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvAo = mix( ao.x, ao.y, uMisto );');
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vAo; uniform float uSchermo;').replace('#include <aomap_fragment>', `{

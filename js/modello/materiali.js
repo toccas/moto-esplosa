@@ -11,7 +11,7 @@ export const LIVREE = [
     seconda: { color: 0x37383b, metalness: 0, roughness: 0.5, specularIntensity: 0, clearcoat: 0.9, clearcoatRoughness: 0.05 },
     scritta: 0x15171a, cifra: 0xb01822, contorno: 0xe9ebee, stemma: 0x22252a },
   { id: 'rosso', campione: ['#b01420', '#26272a'], nome: 'Carnival Red / Sapphire Black', codici: ['CU', 'PM'],
-    prima: { color: 0xa51219, metalness: 0.85, roughness: 0.38, specularIntensity: 0, clearcoat: 1, clearcoatRoughness: 0.04 },
+    prima: { color: 0xa5030a, metalness: 0.85, roughness: 0.38, specularIntensity: 0, clearcoat: 1, clearcoatRoughness: 0.04 },
     seconda: { color: 0x37383b, metalness: 0, roughness: 0.5, specularIntensity: 0, clearcoat: 0.9, clearcoatRoughness: 0.05 },
     scritta: 0xf0f1f2, cifra: 0x15171a, contorno: 0xe4e6e9, stemma: 0xf0f1f2 },
   { id: 'granito', campione: ['#6e6e6f', '#29292a'], nome: 'Satin Granite / Satin Jet Black', codici: ['LO', 'QB'],
@@ -79,7 +79,7 @@ export function creaMateriali() {
   const tft = trama(cruscottoTFT());
   const m = {
     // carrozzeria
-    vernice: F({ ...L.prima }), nera: F({ ...L.seconda }), scritta: S({ color: L.scritta, roughness: 0.4 }), cifra: S({ color: L.cifra, roughness: 0.4 }), contorno: S({ color: L.contorno, roughness: 0.4 }), stemma: S({ color: L.stemma, roughness: 0.35, metalness: 0.3 }),
+    vernice: F({ ...L.prima }), nera: F({ ...L.seconda }), neraBassa: F({ ...L.seconda }), scritta: S({ color: L.scritta, roughness: 0.4 }), cifra: S({ color: L.cifra, roughness: 0.4 }), contorno: S({ color: L.contorno, roughness: 0.4 }), stemma: S({ color: L.stemma, roughness: 0.35, metalness: 0.3 }),
     plastica: S({ color: 0x3e3f41, roughness: 0.52, metalness: 0.05 }), plasticaOpaca: S({ color: 0x2c2d2e, roughness: 0.78 }), plasticaGrigia: S({ color: 0x5f6062, roughness: 0.62 }), argento: S({ color: 0xa9adb2, metalness: 0.7, roughness: 0.34 }),
     griglia: S({ color: 0xffffff, map: na, bumpMap: nb, bumpScale: 3, roughness: 0.6 }), vetro: F({ color: 0xdfe8ec, roughness: 0.03, metalness: 0, transparent: true, opacity: 0.22, side: D, clearcoat: 1, specularIntensity: 1, depthWrite: false }),
     sella: S({ color: 0x444547, roughness: 0.85, bumpMap: gr, bumpScale: 0.4 }), sellaLiscia: S({ color: 0x454649, roughness: 0.72 }), cucitura: S({ color: 0x3b3e43, roughness: 0.8 }),
@@ -90,7 +90,7 @@ export function creaMateriali() {
     mollaRossa: S({ color: 0x9a141c, metalness: 0.3, roughness: 0.35 }), molla: S({ color: 0x6f747a, metalness: 0.9, roughness: 0.34 }),
     manopola: S({ color: 0x4c4c4e, roughness: 0.92 }), leva: S({ color: 0x1a1c1f, metalness: 0.6, roughness: 0.35 }), pedana: S({ color: 0xb9bcc0, metalness: 0.9, roughness: 0.4 }),
     // metalli
-    alluminio: S({ color: 0xcdced1, metalness: 0.95, roughness: 0.34 }), alluminioGrezzo: S({ color: 0x7b7f84, metalness: 0.8, roughness: 0.55 }), acciaio: S({ color: 0xc4c8cc, metalness: 1, roughness: 0.26 }), acciaioScuro: S({ color: 0x43454a, metalness: 0.95, roughness: 0.38 }), cromo: S({ color: 0xeef0f2, metalness: 1, roughness: 0.07 }), zincato: S({ color: 0xa3a69c, metalness: 0.9, roughness: 0.36 }), viteNera: S({ color: 0x1d1f22, metalness: 0.8, roughness: 0.4 }), oro: S({ color: 0xb58d3d, metalness: 0.95, roughness: 0.3 }), bronzo: S({ color: 0x9a7440, metalness: 0.9, roughness: 0.4 }), rame: S({ color: 0xb4622b, metalness: 0.95, roughness: 0.36 }),
+    alluminio: S({ color: 0xcdced1, metalness: 0.95, roughness: 0.34 }), alluminioGrezzo: S({ color: 0x7b7f84, metalness: 0.8, roughness: 0.55 }), acciaio: S({ color: 0xc4c8cc, metalness: 1, roughness: 0.26 }), acciaioScuro: S({ color: 0x43454a, metalness: 0.95, roughness: 0.38 }), cromo: S({ color: 0xeef0f2, metalness: 1, roughness: 0.07 }), zincato: S({ color: 0xc6c7c4, metalness: 0.9, roughness: 0.32 }), viteNera: S({ color: 0x1d1f22, metalness: 0.8, roughness: 0.4 }), oro: S({ color: 0xb58d3d, metalness: 0.95, roughness: 0.3 }), bronzo: S({ color: 0x9a7440, metalness: 0.9, roughness: 0.4 }), rame: S({ color: 0xb4622b, metalness: 0.95, roughness: 0.36 }),
     // motore
     carter: S({ color: 0x303135, metalness: 0.58, roughness: 0.5 }), carterScuro: S({ color: 0x202125, metalness: 0.55, roughness: 0.48 }), coperchio: S({ color: 0x8a8b8d, metalness: 0.62, roughness: 0.43 }), testa: S({ color: 0x44454a, metalness: 0.65, roughness: 0.48 }), guarnizione: S({ color: 0x8c8f87, metalness: 0.6, roughness: 0.5 }), sughero: S({ color: 0x35302a, roughness: 0.95 }), pistone: S({ color: 0xc0c4c8, metalness: 0.9, roughness: 0.32 }), attrito: S({ color: 0x4e3a27, roughness: 0.92 }), tappoOlio: S({ color: 0xc65a38, roughness: 0.5 }), filtroOlio: S({ color: 0x1b1d20, metalness: 0.3, roughness: 0.4 }), pattino: S({ color: 0x23211f, roughness: 0.6 }),
     // freni
@@ -105,7 +105,7 @@ export function creaMateriali() {
   for (const [k, v] of Object.entries(m)) v.name = k;
   return m;
 }
-export const VERNICIATI = { vernice: 'prima', nera: 'seconda' }; // materiali che cambiano con la livrea
+export const VERNICIATI = { vernice: 'prima', nera: 'seconda', neraBassa: 'seconda' }; // materiali che cambiano con la livrea (neraBassa: sotto il muso, dove il pannello in alto non si specchia)
 export const GRAFICHE = ['scritta', 'cifra', 'contorno', 'stemma'];
 export function applicaLivrea(mat, L) { // mat.name identifica il ruolo (anche nelle copie per pezzo)
   const k = VERNICIATI[mat.name]; if (k) { const p = L[k]; mat.color.setHex(p.color); mat.metalness = p.metalness; mat.roughness = p.roughness; mat.clearcoat = p.clearcoat; mat.clearcoatRoughness = p.clearcoatRoughness; mat.specularIntensity = p.specularIntensity; if (k === 'prima' && LUCI[L.id]) mat.envMap = LUCI[L.id]; return true; }

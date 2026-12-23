@@ -152,6 +152,7 @@ a:hover { text-decoration: underline; }
 #cartaMisure th { font-weight: 400; text-align: right; color: var(--tenue); padding: 4px 0 4px 8px; }
 #cartaMisure th:first-child, #cartaMisure td:first-child { text-align: left; padding-left: 0; }
 #cartaMisure td { text-align: right; padding: 4px 0 4px 8px; border-top: 1px solid var(--riga); white-space: nowrap; }
+#cartaMisure td:first-child { white-space: normal; line-height: 1.3; }
 
 /* ---------- quote nella scena ---------- */
 #quote { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
@@ -175,6 +176,10 @@ dialog dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; }
 dialog dt { font-weight: 600; }
 dialog dd { color: #cfd4d9; }
 dialog form { margin-top: 16px; text-align: right; }
+#richiesta p + p { margin-top: 10px; }
+#richiesta a:not(.pulsante) { color: var(--accento-testo); }
+#richiesta form { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
+#richiesta .pulsante { background: var(--accento); color: #fff; border-radius: 7px; padding: 7px 10px; text-decoration: none; }
 kbd { font: 600 12px var(--mono); background: var(--rialzo2); border-radius: 4px; padding: 2px 7px; }
 
 #caricamento { position: fixed; inset: 0; display: grid; place-items: center; text-align: center; background: var(--fondo); padding: 24px; line-height: 1.6; transition: opacity 0.35s; z-index: 5; }
@@ -186,7 +191,7 @@ progress::-moz-progress-bar { background: var(--accento); }
 
 #apriPannello, #chiudiPannello { display: none; }
 
-/* ---------- schermi piccoli: il pannello si apre a richiesta, la scheda sta in basso ---------- */
+/* ---------- schermi piccoli: il pannello si apre a richiesta; sui telefoni la scheda sta in basso ---------- */
 @media (max-width: 1180px) {
   #viste button { padding: 7px 8px; }
   #destra { width: 300px; }
@@ -196,10 +201,16 @@ progress::-moz-progress-bar { background: var(--accento); }
   #apriPannello { display: block; position: fixed; top: 10px; left: 10px; background: var(--pannello); padding: 9px 14px; z-index: 3; }
   #pannello { inset: 0 auto 0 0; width: min(330px, 88vw); border-radius: 0 12px 12px 0; background: var(--fondo); transform: translateX(-102%); visibility: hidden; transition: transform 0.2s, visibility 0.2s; z-index: 4; }
   #pannello.aperto { transform: none; visibility: visible; }
-  #viste { left: 8px; right: 8px; bottom: 8px; transform: none; overflow-x: auto; }
+  #viste { left: 8px; right: 8px; bottom: 8px; transform: none; overflow-x: auto; scrollbar-width: none; }
   #viste button { padding: 9px 10px; }
   #avviso { left: 50%; bottom: 62px; }
-  #destra { top: auto; bottom: 58px; left: 8px; right: 8px; width: auto; max-height: 44%; }
+  #destra { top: 10px; right: 8px; max-height: calc(100% - 72px); }
+}
+@media (min-width: 620px) and (max-width: 860px) {
+  #pannello.aperto ~ #viste { left: 338px; }
+}
+@media (max-width: 619px) {
+  #destra { top: auto; bottom: 58px; left: 8px; width: auto; max-height: 44%; }
   #cartaMisure { flex: 0 1 auto; }
 }
 /* finestre basse: scorre tutto il pannello, non solo l'elenco */
@@ -207,5 +218,6 @@ progress::-moz-progress-bar { background: var(--accento); }
   #pannello { overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.22) transparent; }
   #pannello > * { flex: none; }
   #lista { overflow: visible; }
+  #cartaMisure { flex: 0 1 auto; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

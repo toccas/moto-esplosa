@@ -57,5 +57,6 @@ export function creaQuote(scene, contenitore, m) {
   for (const mt of [vicine, dietro]) { const l = new LineSegments2(g, mt); l.renderOrder = 5; l.frustumCulled = false; gruppo.add(l); } scene.add(gruppo);
   const v = V(), punti = []; for (let i = 0; i < P.length; i += 3) punti.push(V(P[i], P[i + 1], P[i + 2]));
   return { scatole: punti.map(p => new THREE.Box3(p, p)), get accese() { return gruppo.visible; }, mostra(si) { gruppo.visible = si; contenitore.hidden = !si; },
-    aggiorna(camera, w, h) { if (!gruppo.visible) return; for (const mt of [vicine, dietro]) mt.resolution.set(w, h); for (const { e, dove } of etichette) { v.copy(dove).project(camera); const si = v.z < 1; e.style.display = si ? '' : 'none'; if (si) e.style.transform = `translate(-50%,-50%) translate(${((v.x + 1) / 2 * w).toFixed(1)}px,${((1 - v.y) / 2 * h).toFixed(1)}px)`; } } };
+    aggiorna(camera, w, h, margini) { if (!gruppo.visible) return; for (const mt of [vicine, dietro]) mt.resolution.set(w, h); for (const { e, dove } of etichette) { v.copy(dove).project(camera); const si = v.z < 1; e.style.display = si ? '' : 'none'; if (!si) continue; const l = e.offsetWidth / 2 + 6, x = Math.max(margini.sx + l, Math.min(w - margini.dx - l, (v.x + 1) / 2 * w)); // mai sotto i pannelli
+      e.style.transform = `translate(-50%,-50%) translate(${x.toFixed(1)}px,${((1 - v.y) / 2 * h).toFixed(1)}px)`; } } };
 }

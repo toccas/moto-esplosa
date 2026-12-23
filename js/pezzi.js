@@ -49,8 +49,10 @@ export function creaPezzi({ moto, mats, suolo }) {
   };
   S.toccabili = () => { const l = []; for (const p of elenco) if (!p.tolto && p.t < 0.3 && !p.strato) l.push(...p.maglie.filter(o => o.visible)); return l; };
   S.faOmbra = o => { const p = o.userData.pezzo; return !!p && !p.tolto && p.t < 1 && !p.strato && !trasparente(o.userData.base); };
-  S.nascosto = id => { const l = S.di(id).filter(p => !p.tolto); return l.length > 0 && S.valido && l.every(p => p.maglie.every(o => o.userData.coperta)); };
-  S.segnaInterne = () => { for (const p of elenco) for (const o of p.maglie) o.userData.interna = o.userData.coperta; };
+  // un pezzo è nascosto se in media gli arriva meno del 6,5% della luce; finché il calcolo non è aggiornato vale quello della moto intera
+  const alBuio = p => { let s = 0, n = 0; for (const o of p.maglie) { const a = o.geometry.attributes.ao, v = a.array; for (let i = 1; i < v.length; i += 2) s += v[i]; n += a.count; } return s < n * 255 * 0.065; };
+  S.nascosto = id => { const l = S.di(id).filter(p => !p.tolto); return l.length > 0 && l.every(p => (S.valido && !S.isolato ? alBuio(p) : p.interno)); };
+  S.segnaInterne = () => { for (const p of elenco) { p.interno = alBuio(p); for (const o of p.maglie) o.userData.interna = o.userData.coperta; } };
 
   /* ---------- posizioni ---------- */
   const f1 = e => morbido(e / 0.5), f2 = e => morbido((e - 0.5) / 0.5);
@@ -60,13 +62,28 @@ export function creaPezzi({ moto, mats, suolo }) {
   // scatole dei pezzi indicati, come saranno a fine movimento
   S.scatole = (lista, e = S.meta) => lista.filter(p => !p.tolto).map(p => { sposta(p, e, tmp, p.gruppo.aperto ? 1 : 0); tmp.y += ALZATA * f1(e); return p.scatola.clone().translate(tmp); });
 
+  /* ---------- superfici appena scoperte ---------- */
+  // Dove non arrivava luce si alza subito il valore: così un pezzo scoperto non resta nero in attesa del nuovo calcolo.
+  const MINIMO = 72, b1 = new THREE.Box3(), v1 = new THREE.Vector3();
+  function rischiara(lista, zona = null) {
+    for (const p of lista) if (!p.tolto) for (const o of p.maglie) {
+      const g = o.geometry, a = g.attributes.ao, w = a.array, q = g.attributes.position; let toccata = false;
+      if (zona) { o.updateWorldMatrix(true, false); if (!g.boundingBox) g.computeBoundingBox(); if (!b1.copy(g.boundingBox).applyMatrix4(o.matrixWorld).intersectsBox(zona)) continue; }
+      for (let i = 0, j = 0; i < a.count; i++, j += 2) { if (w[j + 1] >= MINIMO || (zona && !zona.containsPoint(v1.fromBufferAttribute(q, i).applyMatrix4(o.matrixWorld)))) continue; w[j + 1] = MINIMO; if (w[j] < MINIMO) w[j] = MINIMO; toccata = true; }
+      if (toccata) a.needsUpdate = true;
+    }
+  }
+
   /* ---------- comandi ---------- */
   S.cambiato = () => { S.valido = false; S.daRifare = true; };
   S.esplodi = (e, veloce = false) => { S.meta = e; S.veloce = veloce; };
-  S.togli = (id, si) => { for (const p of S.di(id)) p.tolto = si; S.cambiato(); };
-  S.apri = (id, si) => { gruppi.get(id).aperto = si; };
-  S.isola = (id, daSolo = false) => { S.isolato = id; S.isolatoDaSolo = !!id && daSolo; if (id) for (const p of S.di(id)) p.tolto = false; S.cambiato(); };
-  S.metteRaggiX = si => { S.raggiX = si; S.cambiato(); };
+  S.togli = (id, si) => {
+    const l = S.di(id).filter(p => p.tolto !== si); if (!l.length) return; for (const p of l) p.tolto = si; S.cambiato();
+    if (si) { const zona = new THREE.Box3(); for (const p of l) zona.union(b1.setFromObject(p.forma)); rischiara(elenco, zona.expandByScalar(0.012)); }
+  };
+  S.apri = (id, si) => { const g = gruppi.get(id); if (si && !g.aperto) rischiara(g.pezzi); g.aperto = si; };
+  S.isola = (id, daSolo = false) => { S.isolato = id; S.isolatoDaSolo = !!id && daSolo; if (id) { if (!daSolo) for (const p of S.di(id)) p.tolto = false; rischiara(S.di(id)); } S.cambiato(); };
+  S.metteRaggiX = si => { if (S.raggiX === si) return; S.raggiX = si; if (si) rischiara(elenco.filter(p => !strato(p))); S.cambiato(); };
   S.colora = L => { S.livrea = L; for (const m of Object.values(mats)) applicaLivrea(m, L); for (const { m, base, stato } of copie.values()) tingi(m, base, FORZA[stato]); };
   S.rimonta = () => { for (const p of elenco) p.tolto = false; for (const g of gruppi.values()) g.aperto = false; S.isolato = null; S.isolatoDaSolo = false; S.esplodi(0); S.cambiato(); };
 

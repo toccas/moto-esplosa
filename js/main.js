@@ -27,32 +27,46 @@ async function avvia() {
   const direzione = () => scena.camera.position.clone().sub(scena.controls.target).normalize();
   const montati = () => P.elenco.filter(p => !p.tolto);
   const quadro = (dir, lista = montati(), agio) => scena.inquadra(P.scatole(lista.length ? lista : P.elenco), dir, agio);
-  const margini = () => { const stretto = innerWidth <= 860, dx = [...document.querySelectorAll('#destra aside')].some(a => !a.hidden); Object.assign(scena.margini, stretto ? { sx: 0, dx: 0, su: 40, giu: dx ? innerHeight * 0.44 + 40 : 50 } : { sx: 328, dx: dx ? $('#destra').offsetWidth + 12 : 0, su: 0, giu: 56 }); };
+  const margini = () => { // parti di schermo coperte dai pannelli; se si vede la moto intera, resta intera anche quando lo spazio cambia
+    const stretto = innerWidth <= 860, telefono = innerWidth < 620, carta = [...document.querySelectorAll('#destra aside')].some(a => !a.hidden);
+    const aperto = !telefono && !carta && $('#pannello').classList.contains('aperto'), m = { sx: !stretto ? 328 : aperto ? $('#pannello').offsetWidth : 0, dx: carta && !telefono ? $('#destra').offsetWidth + 12 : 0, su: telefono ? 40 : 0, giu: telefono && carta ? innerHeight * 0.44 + 40 : 56 };
+    if (canvas.clientWidth === scena.w && canvas.clientHeight === scena.h && Object.keys(m).every(k => Math.abs(m[k] - scena.margini[k]) < 1)) return;
+    const { camera, controls } = scena, r = camera.position.distanceTo(controls.target), dir = r > 0.01 ? direzione() : VISTE.intera, q = quadro(dir), k = r / q.distanza, intera = k > 0.93 && k < 1.35 && q.centro.distanceTo(controls.target) < 0.12 * q.distanza;
+    Object.assign(scena.margini, m); scena.ridimensiona(); if (intera) { const n = quadro(dir); n.distanza *= k; scena.vola(n, 0.45); chiedi(); }
+  };
   const guarda = (nome, durata) => { margini(); scena.vola(quadro(VISTE[nome]), durata); chiedi(); };
 
   /* ---------- azioni ---------- */
   let elenco = null, guida = null, daVedere = 0; // daVedere: momento in cui rifare luci e ombre
   const rinfresca = () => { elenco.aggiorna(); mostraScheda(P, azioni); margini(); aspetto(); chiedi(); };
   const aspetto = () => { scena.gusci = P.aspetto(); };
+  // gruppo scomposto sulla moto montata: il resto diventa trasparente, altrimenti i pezzi attraverserebbero quelli vicini
+  const esame = () => (P.isolatoDaSolo && P.gruppi.get(P.isolato)?.aperto ? P.isolato : null);
+  const esci = () => { if (esame()) P.apri(P.isolato, false); P.isola(null); };
+  const chiudiGruppi = () => { for (const g of P.gruppi.values()) P.apri(g.id, false); if (P.isolatoDaSolo) P.isola(null); };
   const azioni = {
-    scegli(id, vola = false) {
-      if (P.isolatoDaSolo && id !== P.isolato) P.isola(null); P.scelto = id;
-      if (id && !P.isolato && P.meta < 0.01 && !P.raggiX && P.nascosto(id)) { P.isola(id, true); vola = true; } // un pezzo interno non si vede: gli altri diventano trasparenti
+    scegli(id, vola = false, cliccato = false) { // cliccato: scelto sulla moto, quindi già in vista
+      const g = esame(); if (P.isolatoDaSolo && (g ? !id || P.di(id).some(p => p.gruppo.id !== g) : id !== P.isolato)) esci(); P.scelto = id;
+      if (id && !cliccato && !P.isolato && P.meta < 0.01 && !P.raggiX && P.nascosto(id)) { P.isola(id, true); vola = true; } // un pezzo interno non si vede: gli altri diventano trasparenti
       rinfresca(); if (id) { elenco.mostra(id); pannello(false); if (vola) azioni.centra(id); }
     },
+    indietro() { const g = esame(); azioni.scegli(g && P.scelto && P.scelto !== g ? g : null); }, // dal pezzo al suo gruppo scomposto, poi alla moto intera
     sorvola(id) { if (P.sopra === id) return; P.sopra = id; aspetto(); chiedi(); },
-    togli(id, si) { P.togli(id, si); if (si && P.isolato && P.di(P.isolato).every(p => p.tolto)) P.isola(null); rinfresca(); },
-    isola(id) { P.isola(id); rinfresca(); if (id) azioni.centra(id); },
-    apri(id) { P.apri(id, !P.gruppi.get(id).aperto); rinfresca(); if (P.gruppi.get(id).aperto) azioni.centra(id); },
+    togli(id, si) { P.togli(id, si); if (si && P.isolato && P.di(P.isolato).every(p => p.tolto)) esci(); rinfresca(); },
+    isola(id) { const g = P.pezzi.get(P.isolato)?.gruppo; P.isola(id); if (!id && g?.aperto && P.meta < 0.01) P.isola(g.id, true); rinfresca(); if (id) azioni.centra(id); },
+    apri(id) {
+      const si = !P.gruppi.get(id).aperto; P.apri(id, si); if (!si && P.isolatoDaSolo && P.isolato === id) P.isola(null); if (si && P.meta < 0.01 && P.isolato !== id) P.isola(id, true);
+      rinfresca(); if (si) azioni.centra(id);
+    },
     centra(id) { const l = P.di(id).filter(p => !p.tolto); if (!l.length) return; margini(); const q = quadro(direzione(), l, l.length > 1 ? 1.2 : 1.6); q.distanza = Math.max(q.distanza, P.isolatoDaSolo ? 2.3 : 0.45); scena.vola(q, 0.75); chiedi(); }, // un pezzo interno si mostra da più lontano, per capire dove sta
   };
   elenco = creaElenco(P, azioni);
 
-  // La camera segue l'esplosione mantenendo lo stesso ingrandimento relativo.
+  // La camera segue l'esplosione mantenendo lo stesso ingrandimento relativo; se guardava da vicino, con tasti e pulsanti si allarga a tutta la moto.
   let ultimo = 0;
   function esplodi(e, veloce = false) {
-    if (e > 0 && quote.accese) misure(false); const dir = direzione(), prima = quadro(dir), k = THREE.MathUtils.clamp(scena.camera.position.distanceTo(scena.controls.target) / prima.distanza, 0.2, 1.15);
-    P.esplodi(e, veloce); const dopo = quadro(dir); if (k > 0.75) { dopo.distanza *= Math.max(k, 0.98); scena.vola(dopo, veloce ? 0.25 : 0.35 + Math.abs(e - P.esploso) * 1.5); } ultimo = e; statoEsploso(); chiedi();
+    if (e > 0 && quote.accese) misure(false); if (e === 0) chiudiGruppi(); else if (P.isolatoDaSolo) P.isola(null); const dir = direzione(), prima = quadro(dir), k = THREE.MathUtils.clamp(scena.camera.position.distanceTo(scena.controls.target) / prima.distanza, 0.2, 1.15);
+    P.esplodi(e, veloce); const dopo = quadro(dir); if (k > 0.75 || !veloce) { dopo.distanza *= Math.max(k, 0.98); scena.vola(dopo, veloce ? 0.25 : 0.35 + Math.abs(e - P.esploso) * 1.5); } ultimo = e; statoEsploso(); chiedi();
   }
   function statoEsploso() { const v = Math.round(P.meta * 100); $('#esploso').value = v; $('#esplosoVal').textContent = v + '%'; for (const b of document.querySelectorAll('#tappe button')) b.classList.toggle('attivo', +b.dataset.e === v); }
   $('#esploso').addEventListener('input', e => esplodi(e.target.value / 100, true));
@@ -60,7 +74,7 @@ async function avvia() {
 
   const premi = (id, si) => $(id).setAttribute('aria-pressed', String(si));
   function raggiX(si) { P.metteRaggiX(si); premi('#raggix', si); rinfresca(); }
-  function misure(si) { if (si) { if (P.meta > 0) esplodi(0); P.isola(null); } quote.mostra(si); premi('#misure', si); mostraMisure(righe, si, () => misure(false)); margini(); if (si) scena.vola(quadroMisure(), 0.8); rinfresca(); }
+  function misure(si) { if (si) { pannello(false); chiudiGruppi(); if (P.meta > 0) esplodi(0); P.isola(null); } quote.mostra(si); premi('#misure', si); mostraMisure(righe, si, () => misure(false)); margini(); if (si) scena.vola(quadroMisure(), 0.8); rinfresca(); }
   const quadroMisure = () => scena.inquadra([...P.scatole(P.elenco), ...quote.scatole], VISTE.intera.clone().setY(0.28));
   let gira = false, angolo = 30; const giri = () => { $('#giriOut').textContent = `${$('#giriVal').value} giri/min`; };
   function motore(si) { gira = si; premi('#motore', si); $('#giri').hidden = !si; giri(); if (si && !P.raggiX && P.meta < 0.5) raggiX(true); chiedi(); }
@@ -78,18 +92,28 @@ async function avvia() {
   const pausa = ms => new Promise(r => setTimeout(r, ms));
   function fermaGuida() { if (guida) guida.ferma = true; guida = null; $('#guidato').textContent = 'Smontaggio guidato'; }
   async function avviaGuida() {
-    const io = guida = { ferma: false }; $('#guidato').textContent = 'Ferma lo smontaggio'; if (quote.accese) misure(false); if (P.isolato) P.isola(null); if (P.raggiX) raggiX(false); if (P.meta > 0) { esplodi(0); await pausa(1800); }
+    const io = guida = { ferma: false }; $('#guidato').textContent = 'Ferma lo smontaggio'; if (quote.accese) misure(false); chiudiGruppi(); if (P.isolato) P.isola(null); if (P.raggiX) raggiX(false); if (P.meta > 0) { esplodi(0); await pausa(1800); }
     for (const id of SMONTAGGIO) { const l = P.di(id).filter(p => !p.tolto); if (!l.length) continue; if (io.ferma) return; azioni.scegli(id); const q = quadro(direzione(), montati()); scena.vola(q, 0.9); chiedi(); await pausa(800); for (const p of l) { if (io.ferma) return; P.togli(p.id, true); chiedi(); await pausa(Math.min(130, 900 / l.length)); } rinfresca(); await pausa(1250); }
     if (!io.ferma) { azioni.scegli(null); avviso('Smontaggio finito: è rimasto il telaio. Premi «Rimonta tutto» per ricominciare.', 6000); fermaGuida(); }
   }
   $('#guidato').addEventListener('click', () => (guida ? (fermaGuida(), rinfresca()) : avviaGuida()));
 
-  $('#glb').addEventListener('click', async e => { const b = e.currentTarget; b.disabled = true; avviso('Preparo il file, ci vuole qualche secondo…', 0); await attesa(); try { const { creaGLB, scarica } = await import('./esporta.js'), f = await creaGLB({ moto, mats, livrea: P.livrea }); scarica(f, `daytona-660-${P.livrea.id}.glb`); avviso(`File pronto: ${(f.byteLength / 1e6).toLocaleString('it-IT', { maximumFractionDigits: 0 })} MB.`); } catch (x) { console.error(x); avviso('Non sono riuscito a creare il file. Ricarica la pagina e riprova.', 6000); } b.disabled = false; });
+  // Il modello 3D si vende su richiesta. Il proprietario crea il file da consegnare aprendo il sito sul suo computer con ?file3d nell'indirizzo.
+  const VENDITA = { mail: 'ltoccafondi@outlook.com', prezzo: '50 €' }, proprietario = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && new URLSearchParams(location.search).has('file3d');
+  async function scaricaFile() { const b = $('#glb'); b.disabled = true; avviso('Preparo il file, ci vuole qualche secondo…', 0); await attesa(); try { const { creaGLB, scarica } = await import('./esporta.js'), f = await creaGLB({ moto, mats, livrea: P.livrea }); scarica(f, `daytona-660-${P.livrea.id}.glb`); avviso(`File pronto: ${(f.byteLength / 1e6).toLocaleString('it-IT', { maximumFractionDigits: 0 })} MB.`); } catch (x) { console.error(x); avviso('Non sono riuscito a creare il file. Ricarica la pagina e riprova.', 6000); } b.disabled = false; }
+  function chiediFile() {
+    const testo = `Buongiorno,\n\nvorrei acquistare il modello 3D della Triumph Daytona 660 (file .glb) a ${VENDITA.prezzo}.\nColore: ${P.livrea.nome}\n\nGrazie`;
+    const link = `mailto:${VENDITA.mail}?subject=${encodeURIComponent('Richiesta modello 3D Daytona 660')}&body=${encodeURIComponent(testo.replace(/\n/g, '\r\n'))}`;
+    $('#richiestaMail').href = $('#scriviMail').href = link; $('#richiestaColore').textContent = P.livrea.nome; $('#copiaMail').textContent = 'Copia indirizzo'; $('#richiesta').showModal();
+  }
+  if (proprietario) $('#glb').textContent = 'Crea il file 3D da consegnare (.glb)';
+  $('#glb').addEventListener('click', () => (proprietario ? scaricaFile() : chiediFile()));
+  $('#copiaMail').addEventListener('click', async () => { try { await navigator.clipboard.writeText(VENDITA.mail); $('#copiaMail').textContent = 'Copiato'; } catch { getSelection().selectAllChildren($('#richiestaMail')); } });
 
   $('#viste').addEventListener('click', e => { const v = e.target.closest('button')?.dataset.vista; if (v) guarda(v); });
   $('#apriAiuto').addEventListener('click', () => $('#aiuto').showModal());
   // schermi piccoli: il pannello si apre a richiesta e si chiude quando si sceglie un pezzo o si tocca la moto
-  const pannello = si => { if (si === $('#pannello').classList.contains('aperto')) return; $('#pannello').classList.toggle('aperto', si); $('#apriPannello').setAttribute('aria-expanded', String(si)); if (innerWidth <= 860) (si ? $('#chiudiPannello') : $('#apriPannello')).focus({ preventScroll: true }); };
+  const pannello = si => { if (si === $('#pannello').classList.contains('aperto')) return; $('#pannello').classList.toggle('aperto', si); $('#apriPannello').setAttribute('aria-expanded', String(si)); if (innerWidth <= 860) (si ? $('#chiudiPannello') : $('#apriPannello')).focus({ preventScroll: true }); margini(); chiedi(); };
   $('#apriPannello').addEventListener('click', () => pannello(true)); $('#chiudiPannello').addEventListener('click', () => pannello(false));
 
   /* ---------- mouse e tastiera ---------- */
@@ -100,11 +124,17 @@ async function avvia() {
   canvas.addEventListener('pointermove', e => { if (e.buttons || e.pointerType === 'touch') { if (!etichetta.hidden) nascondi(); return; } punta = e; chiedi(); });
   canvas.addEventListener('pointerleave', () => { punta = null; nascondi(); });
   canvas.addEventListener('pointerdown', e => { giu = [e.clientX, e.clientY]; pannello(false); });
-  canvas.addEventListener('pointerup', e => { if (!giu || e.button !== 0) return; const m = Math.hypot(e.clientX - giu[0], e.clientY - giu[1]); giu = null; if (m > 5) return; if (guida) fermaGuida(); const p = sotto(e); nascondi(); azioni.scegli(p ? p.id : null); });
-  canvas.addEventListener('dblclick', e => { const p = sotto(e); if (p) azioni.togli(p.id, true); });
+  let clic = { t: -1e4, x: 0, y: 0, p: null }; // il secondo clic di un doppio clic vale per lo stesso pezzo, anche se intanto la vista si sposta
+  canvas.addEventListener('pointerup', e => {
+    if (!giu || e.button !== 0) return; const m = Math.hypot(e.clientX - giu[0], e.clientY - giu[1]), t = performance.now(); giu = null; if (m > 5) return; scena.riprendi(); chiedi(); if (guida) fermaGuida();
+    if (t - clic.t < 500 && Math.hypot(e.clientX - clic.x, e.clientY - clic.y) < 8) { clic.t = t; return; } const p = sotto(e); clic = { t, x: e.clientX, y: e.clientY, p }; nascondi(); if (p) azioni.scegli(p.id, false, true); else azioni.indietro();
+  });
+  canvas.addEventListener('dblclick', () => { if (clic.p) azioni.togli(clic.p.id, true); });
+  canvas.addEventListener('webglcontextlost', () => avviso('La scheda grafica si è interrotta. Ricarica la pagina.', 0));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) chiedi(); });
   addEventListener('keydown', e => {
-    if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA)$/.test(e.target.tagName) && e.target.type !== 'range' && e.target.type !== 'checkbox' || $('#aiuto').open) return; const k = e.key.toLowerCase(), s = P.scelto;
-    if (k === 'escape') { if ($('#pannello').classList.contains('aperto')) pannello(false); else if (guida) { fermaGuida(); rinfresca(); } else if (P.isolato && !P.isolatoDaSolo) azioni.isola(null); else if (s) azioni.scegli(null); else if (quote.accese) misure(false); }
+    if (e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA)$/.test(e.target.tagName) && e.target.type !== 'range' && e.target.type !== 'checkbox' || document.querySelector('dialog[open]')) return; const k = e.key.toLowerCase(), s = P.scelto;
+    if (k === 'escape') { if ($('#pannello').classList.contains('aperto')) pannello(false); else if (guida) { fermaGuida(); rinfresca(); } else if (P.isolato && !P.isolatoDaSolo) azioni.isola(null); else if (s || P.isolato) azioni.indietro(); else if (quote.accese) misure(false); }
     else if (k === 'e') esplodi(P.meta > 0.5 ? 0 : 1); else if (k === 'x') raggiX(!P.raggiX); else if (k === 'm') misure(!quote.accese); else if (k === 'r') rimonta();
     else if (s && k === 's') azioni.apri(P.gruppi.has(s) ? s : P.pezzi.get(s).gruppo.id); else if (s && k === 'i') azioni.isola(P.isolato === s ? null : s); else if (s && k === 'f') azioni.centra(s); else if (s && (k === 'h' || k === 'delete')) azioni.togli(s, !P.di(s).every(p => p.tolto));
   });
@@ -126,16 +156,16 @@ async function avvia() {
     if (punta && !vivo && !calcolo) esamina();
     // risoluzione ridotta durante i movimenti se il computer fatica, piena quando tutto è fermo
     if (vivo && reale < 250) { media = media ? media * 0.85 + reale * 0.15 : reale; if (media > 42 && scena.scala > 0.55) { scena.scala = Math.max(0.55, scena.scala * 0.85); media = 0; } else if (media < 22 && scena.scala < 1) { scena.scala = Math.min(1, scena.scala * 1.12); media = 0; } fermo = t; lenta = scena.scala; } else if (scena.scala < 1 && t - fermo > 160) scena.scala = 1; else if (!vivo && scena.scala < 1) chiedi();
-    scena.disegna(); quote.aggiorna(scena.camera, scena.w, scena.h);
+    scena.disegna(); quote.aggiorna(scena.camera, scena.w, scena.h, scena.margini);
     if (mosso || gira || calcolo || daVedere || punta) chiedi();
   }
   let lenta = 1; scena.controls.addEventListener('start', () => { scena.scala = lenta; media = 0; chiedi(); });
-  new ResizeObserver(() => { margini(); chiedi(); }).observe(canvas);
+  const misuraFinestra = () => { margini(); chiedi(); }; addEventListener('resize', misuraFinestra); new ResizeObserver(misuraFinestra).observe(canvas);
 
   /* ---------- via ---------- */
   colora(LIVREE[0]); statoEsploso(); margini(); while (scena.avvicinaVista(1)); scena.ridimensiona(); { const q = quadro(VISTE.intera); scena.controls.target.copy(q.centro); scena.camera.position.copy(q.centro).addScaledVector(q.dir, q.distanza * 1.12); scena.controls.update(); scena.vola(q, 1.1); }
   rinfresca(); await attesa(); $('#caricamento').classList.add('via'); setTimeout(() => $('#caricamento').remove(), 500);
-  const fine = () => { P.avanza(20); P.avanza(20); P.posiziona(); scena.avanza(20); while (scena.avvicinaVista(1)); scena.controls.update(); if (P.daRifare || daVedere) { P.daRifare = false; daVedere = 0; calcolo = null; luce.subito({ fa: P.faOmbra }); P.valido = true; P.calcolata(); } P.avanzaLuce(20, false); aspetto(); scena.disegna(); quote.aggiorna(scena.camera, scena.w, scena.h); chiedi(); }; // porta subito a termine ogni animazione
+  const fine = () => { P.avanza(20); P.avanza(20); P.posiziona(); scena.avanza(20); while (scena.avvicinaVista(1)); scena.controls.update(); if (P.daRifare || daVedere) { P.daRifare = false; daVedere = 0; calcolo = null; aspetto(); luce.subito({ fa: P.faOmbra }); P.valido = true; P.calcolata(); } P.avanzaLuce(20, false); aspetto(); scena.disegna(); quote.aggiorna(scena.camera, scena.w, scena.h, scena.margini); chiedi(); }; // porta subito a termine ogni animazione
   window.moto = { THREE, scena, fine, moto, mats, P, M, righe, luce, azioni, esplodi, misure, raggiX, motore, guarda, rimonta, chiedi, quote, get scala() { return scena.scala; } }; // per le prove dalla console
 }
 avvia().catch(e => { console.error(e); $('#caricamento div').replaceChildren(el('p', {}, 'Non sono riuscito a costruire il modello.'), el('p', { class: 'tenue' }, /webgl/i.test(e.message) ? 'Il browser non riesce a usare la scheda grafica: attiva l’accelerazione hardware nelle impostazioni e riprova.' : `Errore: ${e.message}`)); });
