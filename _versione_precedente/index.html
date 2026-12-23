@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Daytona 660 – Modello esplorabile</title>
+  <link rel="stylesheet" href="css/style.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <canvas id="scene"></canvas>
+
+  <aside id="panel">
+    <header>
+      <div class="brand">DAYTONA 660</div>
+      <div class="sub">Modello 3D esplorabile · scomponibile</div>
+    </header>
+
+    <section>
+      <label class="row-label" for="explode">Vista esplosa <output id="explodeVal">0%</output></label>
+      <input type="range" id="explode" min="0" max="100" value="0">
+      <div class="btn-row">
+        <button id="btnExplode" class="primary">Esplodi</button>
+        <button id="btnAssemble">Rimonta tutto</button>
+      </div>
+      <div class="btn-row">
+        <button id="btnOpenAll">Scomponi i gruppi</button>
+        <button id="btnSequence">Smontaggio guidato</button>
+      </div>
+      <div class="btn-row">
+        <button id="btnReset">Vista iniziale</button>
+      </div>
+      <label class="check"><input type="checkbox" id="xrayAll"> Raggi X (vedi dentro motore e forcella)</label>
+      <label class="check"><input type="checkbox" id="autoRotate"> Rotazione automatica</label>
+    </section>
+
+    <section>
+      <label class="check strong"><input type="checkbox" id="engineRun"> Fai girare il motore</label>
+      <div class="speed">
+        <input type="range" id="engineSpeed" min="5" max="120" value="30" aria-label="Velocità del motore">
+        <output id="rpm"></output>
+      </div>
+      <div class="muted small">Al rallentatore: guarda pistoni, valvole, camme e frizione (meglio con i raggi X).</div>
+    </section>
+
+    <section>
+      <div class="row-label">Colore <span id="paintName" class="muted"></span></div>
+      <div id="paints"></div>
+    </section>
+
+    <section class="parts">
+      <div class="row-label">Pezzi <span id="count" class="muted"></span></div>
+      <input id="search" type="search" placeholder="Cerca un pezzo…" autocomplete="off">
+      <div id="partList"></div>
+    </section>
+  </aside>
+
+  <aside id="info" class="hidden">
+    <button id="btnClose" class="close" title="Chiudi">×</button>
+    <div id="infoSection" class="eyebrow"></div>
+    <h2 id="infoName"></h2>
+    <p id="infoDesc"></p>
+    <div id="infoParent" class="chips"></div>
+    <div id="infoChildren" class="chips"></div>
+    <div class="catalog">
+      <div class="muted">Gruppo nel catalogo ricambi</div>
+      <div id="infoGroup"></div>
+      <a id="infoLink" target="_blank" rel="noopener noreferrer">Apri esploso e codici ricambio ↗</a>
+    </div>
+    <div class="btn-row">
+      <button id="btnOpen" class="primary">Scomponi gruppo</button>
+    </div>
+    <div class="btn-row">
+      <button id="btnRemove">Smonta</button>
+      <button id="btnIsolate">Isola</button>
+      <button id="btnXray">Trasparente</button>
+      <button id="btnFocus">Centra</button>
+    </div>
+  </aside>
+
+  <div id="tooltip"></div>
+  <div id="help">
+    <b>Trascina</b> ruota · <b>Rotella</b> zoom · <b>Tasto destro</b> sposta · <b>Clic</b> seleziona · <b>Doppio clic</b> smonta ·
+    <b>E</b> esplodi · <b>S</b> scomponi gruppo · <b>X</b> raggi X · <b>H</b> smonta · <b>R</b> rimonta tutto · <b>Esc</b> annulla
+  </div>
+  <div id="loading">Caricamento del modello…</div>
+
+  <script>
+    // Se dopo qualche secondo il modello non parte, spiega il motivo piu' probabile.
+    setTimeout(function () {
+      if (window.__started) return;
+      var el = document.getElementById('loading');
+      if (!el) return;
+      el.innerHTML = location.protocol === 'file:'
+        ? 'Il sito va aperto tramite il server locale, non con doppio clic sul file.<br>Avvia <b>avvia.bat</b> e apri <b>http://localhost:8080</b>.'
+        : 'Il modello non si e\' caricato. Serve la connessione a internet (la libreria 3D viene scaricata da cdn.jsdelivr.net).<br>Apri la console del browser (F12) per vedere l\'errore.';
+    }, 6000);
+  </script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

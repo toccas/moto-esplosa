@@ -1,0 +1,211 @@
+:root {
+  --fondo: #17191c;
+  --pannello: rgba(23, 25, 28, 0.93);
+  --rialzo: rgba(255, 255, 255, 0.065);
+  --rialzo2: rgba(255, 255, 255, 0.13);
+  --riga: rgba(255, 255, 255, 0.1);
+  --testo: #eceef0;
+  --tenue: #a3aab2;
+  --accento: #2f7bff;
+  --accento-testo: #8db8ff;
+  --rosso: #d2202a;
+  --mono: ui-monospace, "Cascadia Mono", "Cascadia Code", Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #5d6268;
+  color: var(--testo);
+  font: 14px/1.45 "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+}
+
+h1, h2, p, dl, dd { margin: 0; }
+button, input { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accento-testo); outline-offset: 2px; }
+
+#scena { position: fixed; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; touch-action: none; outline: 0; }
+#scena:active { cursor: grabbing; }
+#scena.sopra { cursor: pointer; }
+
+/* ---------- pulsanti ---------- */
+button {
+  border: 0;
+  border-radius: 7px;
+  background: var(--rialzo);
+  padding: 7px 10px;
+  cursor: pointer;
+  transition: background 0.12s;
+}
+button:hover { background: var(--rialzo2); }
+button[aria-pressed="true"], button.attivo { background: var(--accento); color: #fff; }
+button.testo { background: none; color: var(--accento-testo); padding: 6px 0 0; text-align: left; }
+button.testo:hover { text-decoration: underline; }
+button:disabled { opacity: 0.55; cursor: default; }
+
+input[type=range] { width: 100%; margin: 6px 0; accent-color: var(--accento); }
+input[type=checkbox] { width: 15px; height: 15px; margin: 0; accent-color: var(--accento); cursor: pointer; flex: none; }
+output { font-variant-numeric: tabular-nums; }
+.tenue { color: var(--tenue); }
+
+/* ---------- pannello a sinistra ---------- */
+aside { background: var(--pannello); border-radius: 12px; }
+
+#pannello {
+  position: fixed;
+  inset: 12px auto 12px 12px;
+  width: 316px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+#pannello header { padding: 16px 16px 12px; }
+#pannello h1 { font-size: 23px; line-height: 1.1; font-weight: 800; font-style: italic; text-transform: uppercase; letter-spacing: 0.02em; }
+#pannello h1 em { color: #ff4a52; }
+#pannello header p { color: var(--tenue); font-size: 13px; margin-top: 5px; }
+#pannello section { padding: 10px 16px; border-top: 1px solid var(--riga); }
+#pannello footer { padding: 10px 16px 12px; border-top: 1px solid var(--riga); display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+#pannello footer .testo { grid-column: 1 / -1; font-size: 13px; }
+
+.riga { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.riga > :first-child, .titolo { font-weight: 600; }
+.riga .tenue { font-size: 13px; text-align: right; }
+
+.tappe { display: grid; grid-template-columns: 1fr 1.35fr 1.05fr; gap: 6px; }
+.tappe button, .modi button { font-size: 13px; padding: 6px 4px; }
+.modi { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.giri { display: flex; align-items: center; gap: 10px; margin-top: 6px; }
+.giri output { flex: none; min-width: 74px; text-align: right; font-size: 13px; color: var(--tenue); }
+
+#colori { display: flex; gap: 10px; margin-top: 8px; }
+.campione { width: 44px; height: 30px; padding: 0; border-radius: 8px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18); }
+.campione[aria-checked="true"] { box-shadow: 0 0 0 2px var(--fondo), 0 0 0 4px var(--accento-testo); }
+
+/* ---------- elenco ---------- */
+.elenco { flex: 1; min-height: 0; display: flex; flex-direction: column; padding-bottom: 0 !important; }
+#cerca {
+  width: 100%;
+  margin: 7px 0 8px;
+  padding: 7px 10px;
+  border: 1px solid var(--riga);
+  border-radius: 7px;
+  background: rgba(0, 0, 0, 0.3);
+}
+#cerca::placeholder { color: var(--tenue); }
+#lista { flex: 1; min-height: 0; overflow-y: auto; margin: 0 -10px; padding: 0 10px 10px; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.22) transparent; }
+
+.sezione > summary, .gruppo > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; border-radius: 6px; }
+summary::-webkit-details-marker { display: none; }
+.sezione > summary { padding: 7px 4px; font-weight: 600; }
+.gruppo > summary { padding: 1px 4px 1px 10px; }
+summary::before { content: ""; flex: none; width: 6px; height: 6px; border: solid var(--tenue); border-width: 0 1.6px 1.6px 0; transform: rotate(-45deg); transition: transform 0.12s; margin-right: 1px; }
+details[open] > summary::before { transform: rotate(45deg); }
+summary:hover, .voce:hover { background: var(--rialzo); }
+summary .quanti { margin-left: auto; color: var(--tenue); font-size: 12px; font-weight: 400; font-variant-numeric: tabular-nums; }
+
+.nome { flex: 1; min-width: 0; text-align: left; background: none; padding: 5px 0; border-radius: 4px; line-height: 1.3; }
+.nome:hover { background: none; }
+.voce { display: flex; align-items: center; gap: 8px; padding: 0 4px 0 30px; border-radius: 6px; }
+.voce .nome { font-size: 13px; }
+.scelto { background: rgba(47, 123, 255, 0.28) !important; }
+.tolto > .nome { color: var(--tenue); text-decoration: line-through; }
+#lista .vuoto { color: var(--tenue); padding: 8px 4px; }
+
+/* ---------- schede a destra ---------- */
+#destra { position: fixed; top: 12px; right: 12px; width: 336px; max-height: calc(100% - 78px); display: flex; flex-direction: column; gap: 10px; pointer-events: none; }
+#destra aside { pointer-events: auto; padding: 14px 16px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.22) transparent; }
+#scheda { flex: 0 1 auto; min-height: 180px; }
+#cartaMisure { flex: none; }
+
+.briciole { font-size: 13px; color: var(--tenue); padding-right: 34px; }
+.briciole button { background: none; padding: 0; color: var(--accento-testo); border-radius: 3px; text-align: left; }
+.briciole button:hover { text-decoration: underline; }
+.chiudi { position: absolute; top: 8px; right: 8px; width: 30px; height: 30px; padding: 0; background: none; font-size: 20px; line-height: 1; color: var(--tenue); }
+#scheda, #cartaMisure { position: relative; }
+#scheda h2, #cartaMisure h2 { font-size: 20px; line-height: 1.2; font-weight: 700; margin: 3px 30px 0 0; }
+#cartaMisure h2 { margin-top: 0; }
+.inglese { font-size: 13px; color: var(--tenue); }
+.desc { margin-top: 9px; }
+
+.codici { list-style: none; margin: 12px 0 0; padding: 0; }
+.codici li { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 8px; padding: 7px 0; border-top: 1px solid var(--riga); }
+.codici code { font: 600 15px/1.3 var(--mono); }
+.codici small { grid-column: 1; color: var(--tenue); font-size: 12px; line-height: 1.35; }
+.codici button { grid-row: 1 / span 2; grid-column: 2; font-size: 13px; padding: 5px 10px; }
+.tavole { margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--riga); font-size: 13px; display: grid; gap: 4px; }
+a { color: var(--accento-testo); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.azioni { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 12px; }
+.azioni .larga { grid-column: 1 / -1; }
+.contenuto { list-style: none; margin: 10px 0 0; padding: 0; border-top: 1px solid var(--riga); }
+.contenuto button { width: 100%; background: none; text-align: left; padding: 5px 6px; margin: 0 -6px; width: calc(100% + 12px); display: flex; justify-content: space-between; gap: 8px; align-items: baseline; border-radius: 5px; font-size: 13px; }
+.contenuto button:hover { background: var(--rialzo2); }
+.contenuto code { font: 12px var(--mono); color: var(--tenue); flex: none; }
+.contenuto .tolto { color: var(--tenue); text-decoration: line-through; }
+.nota { margin-top: 10px; font-size: 12px; color: var(--tenue); line-height: 1.4; }
+
+#cartaMisure table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; font-variant-numeric: tabular-nums; }
+#cartaMisure th { font-weight: 400; text-align: right; color: var(--tenue); padding: 4px 0 4px 8px; }
+#cartaMisure th:first-child, #cartaMisure td:first-child { text-align: left; padding-left: 0; }
+#cartaMisure td { text-align: right; padding: 4px 0 4px 8px; border-top: 1px solid var(--riga); white-space: nowrap; }
+
+/* ---------- quote nella scena ---------- */
+#quote { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
+.quota { position: absolute; left: 0; top: 0; background: rgba(23, 25, 28, 0.86); border-radius: 6px; padding: 2px 8px 3px; font-size: 12px; line-height: 1.25; text-align: center; white-space: nowrap; color: #cfd4d9; will-change: transform; }
+.quota b { display: block; font-size: 14px; color: #fff; font-variant-numeric: tabular-nums; }
+
+/* ---------- barra delle viste ---------- */
+#viste { position: fixed; bottom: 12px; left: calc(50% + 164px); transform: translateX(-50%); display: flex; gap: 2px; padding: 4px; background: var(--pannello); border-radius: 11px; }
+#viste button { background: none; padding: 7px 11px; font-size: 13px; white-space: nowrap; }
+#viste button:hover { background: var(--rialzo2); }
+#viste #apriAiuto { box-shadow: -1px 0 0 var(--riga); border-radius: 0 7px 7px 0; margin-left: 3px; color: var(--tenue); }
+
+#etichetta { position: fixed; left: 0; top: 0; pointer-events: none; background: rgba(23, 25, 28, 0.94); padding: 4px 9px 5px; border-radius: 6px; font-size: 13px; white-space: nowrap; }
+#etichetta small { display: block; color: var(--tenue); font-size: 12px; line-height: 1.2; }
+#avviso { position: fixed; bottom: 66px; left: calc(50% + 164px); transform: translateX(-50%); background: rgba(23, 25, 28, 0.95); padding: 8px 14px; border-radius: 8px; max-width: min(460px, 90vw); text-align: center; }
+
+dialog { border: 0; border-radius: 12px; background: var(--fondo); color: var(--testo); padding: 18px 20px; width: min(460px, 92vw); }
+dialog::backdrop { background: rgba(10, 11, 13, 0.55); }
+dialog h2 { font-size: 20px; margin-bottom: 10px; }
+dialog dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; }
+dialog dt { font-weight: 600; }
+dialog dd { color: #cfd4d9; }
+dialog form { margin-top: 16px; text-align: right; }
+kbd { font: 600 12px var(--mono); background: var(--rialzo2); border-radius: 4px; padding: 2px 7px; }
+
+#caricamento { position: fixed; inset: 0; display: grid; place-items: center; text-align: center; background: var(--fondo); padding: 24px; line-height: 1.6; transition: opacity 0.35s; z-index: 5; }
+#caricamento.via { opacity: 0; pointer-events: none; }
+progress { width: 240px; height: 4px; margin-top: 12px; appearance: none; border: 0; border-radius: 2px; overflow: hidden; background: var(--rialzo2); }
+progress::-webkit-progress-bar { background: var(--rialzo2); }
+progress::-webkit-progress-value { background: var(--accento); transition: width 0.2s; }
+progress::-moz-progress-bar { background: var(--accento); }
+
+#apriPannello, #chiudiPannello { display: none; }
+
+/* ---------- schermi piccoli: il pannello si apre a richiesta, la scheda sta in basso ---------- */
+@media (max-width: 1180px) {
+  #viste button { padding: 7px 8px; }
+  #destra { width: 300px; }
+}
+@media (max-width: 860px) {
+  #chiudiPannello { display: block; }
+  #apriPannello { display: block; position: fixed; top: 10px; left: 10px; background: var(--pannello); padding: 9px 14px; z-index: 3; }
+  #pannello { inset: 0 auto 0 0; width: min(330px, 88vw); border-radius: 0 12px 12px 0; background: var(--fondo); transform: translateX(-102%); visibility: hidden; transition: transform 0.2s, visibility 0.2s; z-index: 4; }
+  #pannello.aperto { transform: none; visibility: visible; }
+  #viste { left: 8px; right: 8px; bottom: 8px; transform: none; overflow-x: auto; }
+  #viste button { padding: 9px 10px; }
+  #avviso { left: 50%; bottom: 62px; }
+  #destra { top: auto; bottom: 58px; left: 8px; right: 8px; width: auto; max-height: 44%; }
+  #cartaMisure { flex: 0 1 auto; }
+}
+/* finestre basse: scorre tutto il pannello, non solo l'elenco */
+@media (max-height: 660px) {
+  #pannello { overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, 0.22) transparent; }
+  #pannello > * { flex: none; }
+  #lista { overflow: visible; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

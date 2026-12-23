@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><title>Confronto (temporaneo)</title>
+<style>body{margin:0;background:#333;color:#eee;font:12px monospace}canvas{display:block}#w{position:fixed;inset:0}</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head><body><div id="w"><canvas id="cv"></canvas></div>
+<script type="module">
+import * as M from './_misura.js';
+window.M = M; window.cv = document.getElementById('cv');
+window.pronto = (async () => { const n = await M.loadFrames(); const hd = await M.loadHD(); const fit = M.fitHD(); return { n, hd, s: fit.s }; })();
+// misura tutte le tracce del file (ricaricato ogni volta): MIS[nome][tipo] = [{p:[x,y,z], s, c, uv:[u,v], f}]
+window.MIS = {};
+window.misura = async (filtro) => { const { T, R, RANGE } = await import('./_tracce.js?v=' + Date.now()); const out = []; const t0 = performance.now();
+  for (const tr of T) { if (filtro && !filtro.test(tr.nome)) continue; const pts = [];
+    for (const [c, P] of tr.seq) { const [f, sx, sy, sw] = R[c], k = 1280 / sw, [z0, z1] = RANGE[f];
+      for (const [X, Y, co] of P) { const u = sx + X / k, v = sy + Y / k; const r = M.fine(f, u, v, { z0, z1, nz: Math.ceil((z1 - z0) / 0.008) }); pts.push({ p: r.p, s: +r.s.toFixed(3), c: co ? 1 : 0, uv: [+u.toFixed(2), +v.toFixed(2)], f }); } }
+    (window.MIS[tr.nome] ||= {})[tr.tipo] = pts; const bad = pts.filter(q => q.s < 0.85).length;
+    out.push(`${tr.nome}/${tr.tipo}: ${pts.length} punti, deboli ${bad}, score medio ${(pts.reduce((a, q) => a + q.s, 0) / pts.length).toFixed(3)}`); }
+  out.push('ms ' + Math.round(performance.now() - t0)); return out.join('\n'); };
+window.stampa = (n, t) => window.MIS[n][t].map(q => q.p.map(k => Math.round(k * 1000)).join(',') + (q.s < 0.85 ? '?' + Math.round(q.s * 100) : '')).join(' ');
+</script></body></html>

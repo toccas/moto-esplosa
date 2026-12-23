@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Triumph Daytona 660 2025: modello esplorabile</title>
+  <meta name="description" content="Modello 3D della Triumph Daytona 660 del 2025, scomponibile in 264 pezzi con i codici ricambio.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2317191c'/%3E%3Cpath d='M6 9h20L16 25z' fill='%23d2202a'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <canvas id="scena" tabindex="0" aria-label="Modello 3D della Triumph Daytona 660. Trascina per ruotare, clic su un pezzo per aprire la sua scheda."></canvas>
+  <div id="quote" hidden></div>
+
+  <aside id="pannello" aria-label="Comandi ed elenco dei pezzi">
+    <header>
+      <button type="button" id="chiudiPannello" class="chiudi" aria-label="Chiudi il pannello">×</button>
+      <h1>Daytona <em>660</em></h1>
+      <p>Anno modello 2025. <span id="conto"></span></p>
+    </header>
+
+    <section>
+      <div class="riga"><label for="esploso">Vista esplosa</label><output id="esplosoVal" for="esploso">0%</output></div>
+      <input type="range" id="esploso" min="0" max="100" value="0">
+      <div class="tappe" id="tappe">
+        <button type="button" data-e="0">Montata</button>
+        <button type="button" data-e="50">Gruppi separati</button>
+        <button type="button" data-e="100">Ogni pezzo</button>
+      </div>
+    </section>
+
+    <section>
+      <div class="riga"><span id="colorePer">Colore</span><span id="coloreNome" class="tenue"></span></div>
+      <div id="colori" role="radiogroup" aria-labelledby="colorePer"></div>
+    </section>
+
+    <section>
+      <div class="modi">
+        <button type="button" id="raggix" aria-pressed="false" title="Rende trasparenti carrozzeria e carter (tasto X)">Raggi X</button>
+        <button type="button" id="misure" aria-pressed="false" title="Mostra le quote ufficiali e il confronto con il modello (tasto M)">Misure</button>
+        <button type="button" id="motore" aria-pressed="false" title="Fa girare il motore al rallentatore">Gira il motore</button>
+        <button type="button" id="ruota" aria-pressed="false" title="Fa ruotare la vista da sola">Ruota da sola</button>
+      </div>
+      <div id="giri" class="giri" hidden>
+        <input type="range" id="giriVal" min="5" max="120" value="25" aria-label="Giri del motore al minuto">
+        <output id="giriOut" for="giriVal"></output>
+      </div>
+    </section>
+
+    <section class="elenco">
+      <label for="cerca" class="titolo">Pezzi</label>
+      <input id="cerca" type="search" placeholder="Cerca per nome o codice" autocomplete="off" spellcheck="false">
+      <div id="lista"></div>
+    </section>
+
+    <footer>
+      <button type="button" id="guidato">Smontaggio guidato</button>
+      <button type="button" id="rimonta">Rimonta tutto</button>
+      <button type="button" id="glb" class="testo">Scarica il modello 3D (.glb)</button>
+    </footer>
+  </aside>
+  <button type="button" id="apriPannello" aria-controls="pannello" aria-expanded="false">Pezzi e comandi</button>
+
+  <div id="destra">
+    <aside id="scheda" aria-label="Scheda del pezzo" hidden></aside>
+    <aside id="cartaMisure" aria-label="Misure" hidden></aside>
+  </div>
+
+  <nav id="viste" aria-label="Punti di vista">
+    <button type="button" data-vista="intera">Tre quarti</button>
+    <button type="button" data-vista="destra">Destra</button>
+    <button type="button" data-vista="sinistra">Sinistra</button>
+    <button type="button" data-vista="davanti">Davanti</button>
+    <button type="button" data-vista="dietro">Dietro</button>
+    <button type="button" data-vista="alto">Dall’alto</button>
+    <button type="button" id="apriAiuto">Comandi</button>
+  </nav>
+
+  <dialog id="aiuto" aria-labelledby="aiutoTitolo">
+    <h2 id="aiutoTitolo">Comandi</h2>
+    <dl>
+      <dt>Trascina</dt><dd>ruota la moto</dd>
+      <dt>Rotella</dt><dd>avvicina o allontana, verso il cursore</dd>
+      <dt>Trascina con il tasto destro</dt><dd>sposta la vista</dd>
+      <dt>Clic</dt><dd>apre la scheda del pezzo</dd>
+      <dt>Doppio clic</dt><dd>smonta il pezzo</dd>
+      <dt><kbd>E</kbd></dt><dd>esplode o rimonta</dd>
+      <dt><kbd>S</kbd></dt><dd>scompone il gruppo del pezzo scelto</dd>
+      <dt><kbd>I</kbd></dt><dd>isola il pezzo scelto</dd>
+      <dt><kbd>F</kbd></dt><dd>centra il pezzo scelto</dd>
+      <dt><kbd>H</kbd></dt><dd>smonta o rimonta il pezzo scelto</dd>
+      <dt><kbd>X</kbd></dt><dd>raggi X</dd>
+      <dt><kbd>M</kbd></dt><dd>misure</dd>
+      <dt><kbd>R</kbd></dt><dd>rimonta tutto</dd>
+      <dt><kbd>Esc</kbd></dt><dd>chiude la scheda o l’isolamento</dd>
+    </dl>
+    <form method="dialog"><button>Chiudi</button></form>
+  </dialog>
+
+  <div id="etichetta" role="tooltip" hidden></div>
+  <div id="avviso" role="status" hidden></div>
+
+  <div id="caricamento">
+    <div>
+      <p id="caricamentoTesto">Carico la libreria 3D…</p>
+      <progress id="caricamentoBarra" max="1" value="0"></progress>
+    </div>
+  </div>
+
+  <script>
+    // Se il programma non parte, spiega il motivo più probabile.
+    setTimeout(function () {
+      if (window.__avviato) return;
+      document.querySelector('#caricamento div').innerHTML = location.protocol === 'file:'
+        ? '<p>Il sito va aperto con il server locale, non con un doppio clic sul file.</p><p>Avvia <b>avvia.bat</b> e apri <b>http://localhost:8080</b></p>'
+        : '<p>Il modello non è partito. Serve la connessione a internet: la libreria 3D arriva da cdn.jsdelivr.net.</p><p>Controlla la rete e ricarica la pagina.</p>';
+    }, 9000);
+  </script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
