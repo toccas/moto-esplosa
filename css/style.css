@@ -176,10 +176,6 @@ dialog dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; }
 dialog dt { font-weight: 600; }
 dialog dd { color: #cfd4d9; }
 dialog form { margin-top: 16px; text-align: right; }
-#richiesta p + p { margin-top: 10px; }
-#richiesta a:not(.pulsante) { color: var(--accento-testo); }
-#richiesta form { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
-#richiesta .pulsante { background: var(--accento); color: #fff; border-radius: 7px; padding: 7px 10px; text-decoration: none; }
 kbd { font: 600 12px var(--mono); background: var(--rialzo2); border-radius: 4px; padding: 2px 7px; }
 
 #caricamento { position: fixed; inset: 0; display: grid; place-items: center; text-align: center; background: var(--fondo); padding: 24px; line-height: 1.6; transition: opacity 0.35s; z-index: 5; }

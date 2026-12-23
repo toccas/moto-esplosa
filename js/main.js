@@ -98,17 +98,8 @@ async function avvia() {
   }
   $('#guidato').addEventListener('click', () => (guida ? (fermaGuida(), rinfresca()) : avviaGuida()));
 
-  // Il modello 3D si vende su richiesta. Il proprietario crea il file da consegnare aprendo il sito sul suo computer con ?file3d nell'indirizzo.
-  const VENDITA = { mail: 'ltoccafondi@outlook.com', prezzo: '50 €' }, proprietario = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && new URLSearchParams(location.search).has('file3d');
   async function scaricaFile() { const b = $('#glb'); b.disabled = true; avviso('Preparo il file, ci vuole qualche secondo…', 0); await attesa(); try { const { creaGLB, scarica } = await import('./esporta.js'), f = await creaGLB({ moto, mats, livrea: P.livrea }); scarica(f, `daytona-660-${P.livrea.id}.glb`); avviso(`File pronto: ${(f.byteLength / 1e6).toLocaleString('it-IT', { maximumFractionDigits: 0 })} MB.`); } catch (x) { console.error(x); avviso('Non sono riuscito a creare il file. Ricarica la pagina e riprova.', 6000); } b.disabled = false; }
-  function chiediFile() {
-    const testo = `Buongiorno,\n\nvorrei acquistare il modello 3D della Triumph Daytona 660 (file .glb) a ${VENDITA.prezzo}.\nColore: ${P.livrea.nome}\n\nGrazie`;
-    const link = `mailto:${VENDITA.mail}?subject=${encodeURIComponent('Richiesta modello 3D Daytona 660')}&body=${encodeURIComponent(testo.replace(/\n/g, '\r\n'))}`;
-    $('#richiestaMail').href = $('#scriviMail').href = link; $('#richiestaColore').textContent = P.livrea.nome; $('#copiaMail').textContent = 'Copia indirizzo'; $('#richiesta').showModal();
-  }
-  if (proprietario) $('#glb').textContent = 'Crea il file 3D da consegnare (.glb)';
-  $('#glb').addEventListener('click', () => (proprietario ? scaricaFile() : chiediFile()));
-  $('#copiaMail').addEventListener('click', async () => { try { await navigator.clipboard.writeText(VENDITA.mail); $('#copiaMail').textContent = 'Copiato'; } catch { getSelection().selectAllChildren($('#richiestaMail')); } });
+  $('#glb').addEventListener('click', scaricaFile);
 
   $('#viste').addEventListener('click', e => { const v = e.target.closest('button')?.dataset.vista; if (v) guarda(v); });
   $('#apriAiuto').addEventListener('click', () => $('#aiuto').showModal());

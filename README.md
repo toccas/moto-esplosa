@@ -89,12 +89,8 @@ I suoi disegni non si possono riprodurre, quindi qui ci sono solo i collegamenti
 
 ## File 3D
 
-Il modello 3D costa **50 €** e si chiede via mail a **ltoccafondi@outlook.com**. Nel sito, *Richiedi il modello 3D* prepara la mail con il colore scelto.
-
-È un file `.glb` di circa 45 MB. Si apre con Blender, il Visualizzatore 3D di Windows e altri programmi.
+*Scarica il modello 3D* crea gratis un file `.glb` di circa 45 MB nel colore scelto. Si apre con Blender, il Visualizzatore 3D di Windows e altri programmi.
 I pezzi restano separati e divisi per gruppo, in scala reale, con codice e tavola nelle proprietà.
-
-Per creare il file da consegnare, avvia il sito sul tuo computer, apri http://localhost:8080/?file3d, scegli il colore e premi *Crea il file 3D da consegnare*.
 
 ## File del progetto
 
